@@ -74,6 +74,22 @@ TOOLS = [
     schema('film_cancel_job','Cancel a running motion-render process group.',{'job_id':S},['job_id']),
 ]
 
+def claude_cli():
+    """Find a standalone Claude Code CLI when it is not on PATH.
+
+    Checks the documented install locations, then the newest CLI bundled with the
+    Claude desktop app. Returns None when none is installed.
+    """
+    home=Path.home()
+    for candidate in [home/'.claude/local/claude',home/'.local/bin/claude',Path('/opt/homebrew/bin/claude'),Path('/usr/local/bin/claude')]:
+        if candidate.is_file() and os.access(candidate,os.X_OK): return str(candidate)
+    def version(path):
+        try: return tuple(int(part) for part in path.parents[4].name.split('.'))
+        except ValueError: return ()
+    bundled=[path for path in (home/'Library/Application Support/Claude/claude-code').glob('*/*/claude.app/Contents/MacOS/claude')
+             if path.is_file() and os.access(path,os.X_OK)]
+    return str(max(bundled,key=version)) if bundled else None
+
 class Workspace:
     def __init__(self, path):
         self.root = Path(path).expanduser().resolve()
@@ -183,6 +199,9 @@ class Workspace:
             if p.is_file(): return str(p)
         found=shutil.which(name)
         if found: return found
+        if name=='claude':
+            found=claude_cli()
+            if found: return found
         for directory in ['/Applications/Shotcut.app/Contents/MacOS','/Applications/Shotcut.app/Contents/Resources']:
             p=Path(directory)/name
             if p.is_file(): return str(p)
@@ -193,11 +212,11 @@ class Workspace:
 
     def status(self):
         paths={}
-        for name in ['ffmpeg','ffprobe','hyperframes','codex']:
+        for name in ['ffmpeg','ffprobe','hyperframes','claude']:
             try: paths[name]=self.executable(name)
             except ValueError as exc: paths[name]={'unavailable':str(exc)}
         return {'workspace':str(self.root),'paths':paths,'shotcut_bridge_installed':self.bridge_path().is_file(),
-            'performance':self.performance,'shotcut_error':self.engine_error,'billing':'Uses existing ChatGPT-backed Codex access; normal plan limits apply.',
+            'performance':self.performance,'shotcut_error':self.engine_error,'billing':'Uses the installed Claude Code sign-in; that account\'s normal plan or API limits apply.',
             'limitations':['Native Shotcut/HyperFrames Studio GUIs are not embedded.',
                 'Real engine, color and codec acceptance tests must pass on this Mac.',
                 'Reference matching is approximate, not exact LUT recovery.']}

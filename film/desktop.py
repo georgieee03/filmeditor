@@ -19,7 +19,7 @@ import time
 import uuid
 from urllib.parse import parse_qs, urlencode, urlsplit
 from .core import Workspace, atomic
-from .codex import Codex
+from .assistant import create_assistant
 from .editor import Editor
 from .library import Library
 
@@ -59,11 +59,16 @@ class DesktopSession:
         self.lifecycle_lock=threading.RLock()
         self.active_operations=0
         self.archived=False
-        self.codex=Codex(workspace)
+        self.assistant=create_assistant(workspace)
         self.library=library or DesktopLibrary(self)
         self.editor=Editor(self)
         self.uploads={}
         self.upload_lock=threading.RLock()
+
+    @property
+    def codex(self):
+        """Compatibility name for the embedded chat provider (now Claude by default)."""
+        return self.assistant
 
     @contextmanager
     def operation(self):
@@ -174,7 +179,7 @@ class DesktopSession:
 
     def api(self, route, body=None):
         parts=urlsplit(route); args=parse_qs(parts.query); route=parts.path
-        ws=self.workspace; codex=self.codex
+        ws=self.workspace; assistant=self.assistant
         if body is None:
             with self.lifecycle_lock:
                 if self.archived: raise ValueError('This project was deleted. Return to the project picker.')
@@ -182,7 +187,8 @@ class DesktopSession:
             if route=='/api/state': return self.state()
             if route=='/api/status': return ws.status()
             if route=='/api/tools': return {'tools':ws.tools()}
-            if route=='/api/events': return codex.snapshot(int(args.get('after',['0'])[0]))
+            if route=='/api/codex/chats': return assistant.chat_state()
+            if route=='/api/events': return assistant.snapshot(int(args.get('after',['0'])[0]))
             if route=='/api/editor': return self.editor.snapshot()
             if route=='/api/renders': return {'jobs':self.editor.renders()}
             raise ValueError('Unknown desktop API route')
@@ -196,16 +202,20 @@ class DesktopSession:
             if route=='/api/library/open': return self.library.open(body['id'])
             if route=='/api/library/delete': return self.library.delete(body['id'])
             if route=='/api/assets/delete':
-                if codex.busy: raise ValueError('Wait for Codex to finish before deleting media')
+                if assistant.busy: raise ValueError(f'Wait for {assistant.LABEL} to finish before deleting media')
                 return ws.delete_asset(body['id'])
             if route=='/api/call': return ws.call(body['name'],body.get('arguments',{}))
             if route=='/api/media-url': return {'url':self.media_url(body['path'])}
-            if route=='/api/codex/connect': return codex.models()
-            if route=='/api/codex/start': return codex.start(**body)
-            if route=='/api/codex/stop': return codex.stop()
-            if route=='/api/codex/reset': return codex.reset()
-            if route=='/api/codex/approve': return codex.approve(**body)
-            if route=='/api/codex/configure': return codex.configure(**body)
+            if route=='/api/codex/connect': return assistant.models()
+            if route=='/api/codex/start': return assistant.start(**body)
+            if route=='/api/codex/stop': return assistant.stop()
+            if route=='/api/codex/reset': return assistant.reset()
+            if route=='/api/codex/chats/create': return assistant.create_chat(body.get('name'))
+            if route=='/api/codex/chats/switch': return assistant.switch_chat(body['id'])
+            if route=='/api/codex/chats/rename': return assistant.rename_chat(body['id'],body['name'])
+            if route=='/api/codex/chats/archive': return assistant.archive_chat(body['id'])
+            if route=='/api/codex/approve': return assistant.approve(**body)
+            if route=='/api/codex/configure': return assistant.configure(**body)
             if route=='/api/editor/edit': return self.editor.edit(**body)
             if route=='/api/editor/history': return self.editor.restore(**body)
             if route=='/api/editor/media': return self.editor.media(**body)
@@ -223,7 +233,7 @@ class DesktopSession:
                 item['stream'].close(); item['path'].unlink(missing_ok=True)
             with self.lifecycle_lock: self.active_operations-=len(self.uploads)
             self.uploads.clear()
-        self.codex.close(); self.workspace.close()
+        self.assistant.close(); self.workspace.close()
         connection=self.workspace.root/'.film/connection.json'
         try:
             if json.loads(connection.read_text()).get('token')==self.token: connection.unlink()
@@ -313,7 +323,7 @@ class Desktop:
                     if isinstance(client,str) and 1<=len(client)<=128: client='id:'+client
                     elif client is None and type(peer_pid) is int and peer_pid>0: client='peer:'+str(peer_pid)
                     else:
-                        raise ValueError('Reconnect the FilmEditor MCP connection in Codex to load the updated project-routing adapter.')
+                        raise ValueError('Reconnect the FilmEditor MCP connection in your MCP client (Claude or Codex) to load the updated project-routing adapter.')
                     name=(message.get('body') or {}).get('name')
                     if route=='/api/call':
                         if name=='film_assets': self.client_bindings[client]=(selected,self.selection_epoch)

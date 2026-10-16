@@ -1,0 +1,17 @@
+.chat-manager{border-bottom:1px solid #35383d;padding:0 11px 5px;flex-shrink:0}
+.chat-manager summary{cursor:pointer;list-style:none;display:flex;align-items:center;min-height:26px;color:#b8c1ce;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chat-manager summary::-webkit-details-marker{display:none}
+.chat-manager summary::before{content:'›';font-size:14px;margin-right:6px;color:#858d99;transition:transform .12s ease}
+.chat-manager[open] summary::before{transform:rotate(90deg)}
+.chat-manager-body{display:flex;flex-direction:column;gap:5px;padding:1px 0 5px}
+.chat-manager-body>label{font-size:9px;color:#929ba8}
+.chat-manager-body select{width:100%;font-size:10px;padding:5px;background:#1b1d20}
+.chat-manager-actions{display:flex;gap:5px}
+.chat-manager-actions button{flex:1;border:1px solid #42464e;font-size:9px;padding:4px}
+.chat-manager-actions button.danger{background:#56373a;border-color:#70474b}
+.chat-manager-body .hint{font-size:9px}
+#new-chat{font-size:18px;padding:1px 7px;color:#c6d8f5}
+#chat-name-dialog,#chat-archive-dialog{width:360px}
+#chat-name-dialog form h2{font-size:17px;margin:10px 0 16px}
+#chat-name-dialog .dialog-actions,#chat-archive-dialog .dialog-actions{margin-top:20px}
+#chat-name-dialog input{width:100%}

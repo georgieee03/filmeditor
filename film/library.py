@@ -81,7 +81,7 @@ class Library:
             server=self.sessions.get(ident)
             if server:
                 if server.active_operations: raise ValueError('Wait for project operations or uploads to finish before deleting it')
-                if server.codex.busy: raise ValueError('Stop the active Codex turn before deleting this project')
+                if server.assistant.busy: raise ValueError(f'Stop the active {server.assistant.LABEL} turn before deleting this project')
                 if any(j['status'] in ('queued','running') for j in server.workspace.jobs.values()): raise ValueError('Wait for renders to finish before deleting this project')
                 if server.workspace.shotcut:
                     from .core import unpack
@@ -101,7 +101,7 @@ class Library:
             return {'deleted':ident,'retained':'Project files archived in place; camera originals are unchanged.'}
 
     def close_session(self,server):
-        server.shutdown(); server.codex.close(); server.workspace.close(); server.server_close()
+        server.shutdown(); server.assistant.close(); server.workspace.close(); server.server_close()
         (server.workspace.root/'.film/connection.json').unlink(missing_ok=True)
         peers=server.workspace.render_peers
         if server.workspace in peers: peers.remove(server.workspace)

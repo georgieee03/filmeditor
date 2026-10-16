@@ -84,6 +84,22 @@ class LibraryTests(unittest.TestCase):
         a,sa=self.create();sa.active_operations=1
         with self.assertRaises(ValueError):self.server.library.delete(a['id'])
         sa.active_operations=0
+    def test_claude_prompt_captures_asset_order(self):
+        from unittest.mock import Mock
+        a,sa=self.create();ws=sa.workspace
+        first=ws.ingest(io.BytesIO(b'1'),1,'one.mp4','footage')
+        second=ws.ingest(io.BytesIO(b'2'),1,'two.mp4','footage')
+        claude=sa.assistant;self.assertEqual(claude.PROVIDER,'claude')
+        rpc=Mock();claude.process_config=(None,None,'full-access')
+        with patch.object(claude,'connect',return_value=rpc):
+            claude.start('Use the second video first')
+        message=rpc.send.call_args.args[0]
+        text=message['message']['content'][-1]['text']
+        self.assertEqual(message['type'],'user')
+        self.assertIn('Video 2',text);self.assertIn(second['id'],text)
+        self.assertIn('Use the second video first',text)
+        claude.busy=False
+    @patch.dict(os.environ,{'FILM_AI_PROVIDER':'codex'})
     def test_codex_prompt_captures_asset_order(self):
         from unittest.mock import Mock
         a,sa=self.create();ws=sa.workspace

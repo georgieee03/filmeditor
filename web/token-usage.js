@@ -1,4 +1,4 @@
-/* Display app-server token counts for the active FilmEditor Codex thread. */
+/* Display reported token counts for the active FilmEditor chat conversation. */
 (function (global) {
   'use strict';
 
@@ -42,20 +42,20 @@
     if (!meter) {
       meter = document.createElement('section');
       meter.id = 'codex-token-usage';
-      meter.setAttribute('aria-label', 'Codex thread token usage');
+      meter.setAttribute('aria-label', 'Conversation token usage');
       meter.style.cssText = 'display:flex;flex-direction:column;gap:3px;margin:8px 0 4px;padding:7px 9px;border:1px solid #383d46;border-radius:6px;background:#1e2024;color:#98a2b0;font-size:10px;line-height:1.4;';
       host.append(meter);
     }
 
     meter.replaceChildren();
     const heading = document.createElement('div');
-    heading.textContent = 'Codex thread usage';
+    heading.textContent = `${global.assistantName || 'Claude'} conversation usage`;
     heading.style.cssText = 'color:#c3cad4;font-weight:600;';
     meter.append(heading);
 
     if (total && validCount(total.totalTokens)) {
       const totalLine = document.createElement('div');
-      totalLine.textContent = `Thread total: ${formatted(total.totalTokens)} tokens`;
+      totalLine.textContent = `Conversation total: ${formatted(total.totalTokens)} tokens`;
       meter.append(totalLine);
     }
 

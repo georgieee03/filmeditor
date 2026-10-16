@@ -154,7 +154,7 @@ final class LocalScheme: NSObject, WKURLSchemeHandler {
             return
         }
         let files = ["/": "index.html", "/index.html": "index.html", "/app.js": "app.js",
-                     "/desktop.js": "desktop.js", "/token-usage.js": "token-usage.js", "/reference.js": "reference.js", "/style.css": "style.css", "/music.js": "music.js",
+                     "/desktop.js": "desktop.js", "/token-usage.js": "token-usage.js", "/chats.js": "chats.js", "/chats.css": "chats.css", "/reference.js": "reference.js", "/style.css": "style.css", "/music.js": "music.js",
                      "/music.css": "music.css", "/advanced.js": "advanced.js", "/advanced.css": "advanced.css", "/quickstart.js": "quickstart.js", "/quickstart.css": "quickstart.css", "/assistant.js": "assistant.js", "/assistant.css": "assistant.css", "/enhance.js": "enhance.js", "/enhance.css": "enhance.css"]
         guard let name = files[url.path] else { fail(task, NativeFailure(message: "Resource not found.")); return }
         do {

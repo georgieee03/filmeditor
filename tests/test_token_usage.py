@@ -72,9 +72,7 @@ class TokenUsageTests(unittest.TestCase):
         self.assertIsNone(normalize_token_usage({}))
 
     def test_usage_notification_is_scoped_to_the_active_thread(self):
-        self.ws.data['thread_id'] = 'thread-a'
-        self.ws.save()
-        self.codex.thread_id = 'thread-a'
+        self.codex._activate_thread('thread-a')
 
         self.receive_usage()
         accepted = self.codex.snapshot()
@@ -90,9 +88,7 @@ class TokenUsageTests(unittest.TestCase):
         self.assertEqual(len(ignored['events']), event_count)
 
     def test_usage_survives_codex_reopen_only_for_the_saved_thread(self):
-        self.ws.data['thread_id'] = 'thread-a'
-        self.ws.save()
-        self.codex.thread_id = 'thread-a'
+        self.codex._activate_thread('thread-a')
         self.receive_usage()
 
         saved = json.loads((self.path / 'project.json').read_text())
@@ -106,18 +102,18 @@ class TokenUsageTests(unittest.TestCase):
             reopened = Codex(reopened_ws)
             self.assertEqual(reopened.snapshot()['token_usage'], normalize_token_usage(sample_usage()))
 
-            reopened_ws.data['thread_id'] = 'thread-b'
-            reopened_ws.save()
+            catalog = json.loads((self.path / '.film/chats.json').read_text())
+            catalog['chats'][0]['token_usage_thread_id'] = 'thread-b'
+            (self.path / '.film/chats.json').write_text(json.dumps(catalog))
             mismatched = Codex(reopened_ws)
             self.assertIsNone(mismatched.snapshot()['token_usage'])
         finally:
             reopened_ws.close()
 
     def test_new_chat_reset_clears_usage_and_preserves_permission_mode(self):
-        self.ws.data['thread_id'] = 'thread-a'
+        self.codex._activate_thread('thread-a')
         self.ws.data['codex_permissions'] = 'ask'
         self.ws.save()
-        self.codex.thread_id = 'thread-a'
         self.receive_usage()
 
         self.assertTrue(self.codex.reset()['reset'])
@@ -131,9 +127,7 @@ class TokenUsageTests(unittest.TestCase):
         self.assertEqual(json.loads((self.path / '.film/chat.json').read_text()), [])
 
     def test_activating_a_different_thread_discards_previous_usage(self):
-        self.ws.data['thread_id'] = 'thread-a'
-        self.ws.save()
-        self.codex.thread_id = 'thread-a'
+        self.codex._activate_thread('thread-a')
         self.receive_usage()
 
         self.codex._activate_thread('thread-b')

@@ -10,13 +10,17 @@ import time
 import threading
 from urllib.parse import urlsplit, parse_qs, urlencode
 from .core import ROOT
-from .codex import Codex
+from .assistant import create_assistant
 
 class FilmServer(ThreadingHTTPServer):
     daemon_threads=True
+    @property
+    def codex(self):
+        """Compatibility name for the embedded chat provider (now Claude by default)."""
+        return self.assistant
     def __init__(self,workspace,port=4317,library=None,project_id="legacy"):
         self.lifecycle_lock=threading.RLock(); self.active_operations=0; self.archived=False
-        self.workspace=workspace; self.token=secrets.token_urlsafe(32); self.codex=Codex(workspace)
+        self.workspace=workspace; self.token=secrets.token_urlsafe(32); self.assistant=create_assistant(workspace)
         super().__init__(('127.0.0.1',port),Handler)
         self.origin=f'http://127.0.0.1:{self.server_port}'
         from .library import Library
@@ -83,7 +87,7 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         try:
             route=urlsplit(self.path); args=parse_qs(route.query)
-            if route.path in ('/','/app.js','/token-usage.js','/reference.js','/desktop.js','/music.js','/music.css','/advanced.js','/advanced.css','/quickstart.js','/quickstart.css','/assistant.js','/assistant.css','/enhance.js','/enhance.css','/style.css'):
+            if route.path in ('/','/app.js','/token-usage.js','/chats.js','/chats.css','/reference.js','/desktop.js','/music.js','/music.css','/advanced.js','/advanced.css','/quickstart.js','/quickstart.css','/assistant.js','/assistant.css','/enhance.js','/enhance.css','/style.css'):
                 self.guard(False); p=ROOT/'web'/('index.html' if route.path=='/' else route.path[1:]); raw=p.read_bytes()
                 self.send_headers(200,len(raw),mimetypes.guess_type(str(p))[0] or 'text/plain'); self.wfile.write(raw); return
             if route.path=='/media':
@@ -121,7 +125,8 @@ class Handler(BaseHTTPRequestHandler):
             elif route.path=='/api/state': self.reply(self.server.state())
             elif route.path=='/api/status': self.reply(self.server.workspace.status())
             elif route.path=='/api/tools': self.reply({'tools':self.server.workspace.tools()})
-            elif route.path=='/api/events': self.reply(self.server.codex.snapshot(int(args.get('after',['0'])[0])))
+            elif route.path=='/api/codex/chats': self.reply(self.server.assistant.chat_state())
+            elif route.path=='/api/events': self.reply(self.server.assistant.snapshot(int(args.get('after',['0'])[0])))
             elif route.path=='/api/editor': self.reply(self.server.editor.snapshot())
             elif route.path=='/api/renders': self.reply({'jobs':self.server.editor.renders()})
             else: self.reply({'error':'Not found'},404)
@@ -147,21 +152,25 @@ class Handler(BaseHTTPRequestHandler):
                 self.connection.settimeout(600)
                 value=self.server.workspace.ingest(self.rfile,int(self.headers.get('Content-Length','0')),args.get('name',[''])[0],args.get('kind',['footage'])[0])
                 self.reply(value); return
-            body=self.body(); ws=self.server.workspace; codex=self.server.codex
+            body=self.body(); ws=self.server.workspace; assistant=self.server.assistant
             if route.path=='/api/library/create': value=self.server.library.create(**body)
             elif route.path=='/api/library/open': value=self.server.library.open(body['id'])
             elif route.path=='/api/library/delete': value=self.server.library.delete(body['id'])
             elif route.path=='/api/assets/delete':
-                if codex.busy: raise ValueError('Wait for Codex to finish before deleting media')
+                if assistant.busy: raise ValueError(f'Wait for {assistant.LABEL} to finish before deleting media')
                 value=ws.delete_asset(body['id'])
             elif route.path=='/api/call': value=ws.call(body['name'],body.get('arguments',{}))
             elif route.path=='/api/media-url': value={'url':self.server.media_url(body['path'])}
-            elif route.path=='/api/codex/connect': value=codex.models()
-            elif route.path=='/api/codex/start': value=codex.start(**body)
-            elif route.path=='/api/codex/stop': value=codex.stop()
-            elif route.path=='/api/codex/reset': value=codex.reset()
-            elif route.path=='/api/codex/approve': value=codex.approve(**body)
-            elif route.path=='/api/codex/configure': value=codex.configure(**body)
+            elif route.path=='/api/codex/connect': value=assistant.models()
+            elif route.path=='/api/codex/start': value=assistant.start(**body)
+            elif route.path=='/api/codex/stop': value=assistant.stop()
+            elif route.path=='/api/codex/reset': value=assistant.reset()
+            elif route.path=='/api/codex/chats/create': value=assistant.create_chat(body.get('name'))
+            elif route.path=='/api/codex/chats/switch': value=assistant.switch_chat(body['id'])
+            elif route.path=='/api/codex/chats/rename': value=assistant.rename_chat(body['id'],body['name'])
+            elif route.path=='/api/codex/chats/archive': value=assistant.archive_chat(body['id'])
+            elif route.path=='/api/codex/approve': value=assistant.approve(**body)
+            elif route.path=='/api/codex/configure': value=assistant.configure(**body)
             elif route.path=='/api/editor/edit': value=self.server.editor.edit(**body)
             elif route.path=='/api/editor/history': value=self.server.editor.restore(**body)
             elif route.path=='/api/editor/media': value=self.server.editor.media(**body)

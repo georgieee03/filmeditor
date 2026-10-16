@@ -13,8 +13,8 @@
     },
     {
       "path": "AGENTS.md",
-      "sha256": "4a0746f4f99d9d07dee410f565c52ca4e150af10ee406b8852379d0b70e02750",
-      "bytes": 4992
+      "sha256": "03114cf68aaac04795f73f5dfeb08943e69c4a1019376ca6b69b76b38e4a1280",
+      "bytes": 5881
     },
     {
       "path": "CODEX_MAC_BUILD.md",
@@ -28,8 +28,8 @@
     },
     {
       "path": "README.md",
-      "sha256": "e344be3b8a55f6e402f6c4f5c06d814be44253088d931585f4616b2f1ca93b74",
-      "bytes": 15181
+      "sha256": "2aca5ba808800b22d5bac19a21752ab20ccc86f136d2c795471798dc98adb5c2",
+      "bytes": 16038
     },
     {
       "path": "SECURITY.md",
@@ -58,8 +58,8 @@
     },
     {
       "path": "docs/AI_PROVIDER_HANDOFF.md",
-      "sha256": "cb5018c7578c144049a366255ec919f956ffd8804d4c586405211db1db09b991",
-      "bytes": 39258
+      "sha256": "cf55a0b9de9e6335720bf2aa5b2d11b022adbe1fa2801a2816b7771e15315cdf",
+      "bytes": 39552
     },
     {
       "path": "docs/AUTO_DETECTION.md",
@@ -68,13 +68,18 @@
     },
     {
       "path": "docs/BEATS_REFERENCE_EXPORTS.md",
-      "sha256": "89d91790d298bc69fa01b6d296dec411087e5a7c4820b21cb1e599822b6819d4",
-      "bytes": 10269
+      "sha256": "1f7a07438666ee723381f0fd2c9e28668cb0fc665a85fd6a195bb385201f262a",
+      "bytes": 10378
+    },
+    {
+      "path": "docs/CHATS.md",
+      "sha256": "482e13260277c78c015f1a4ef65c071b5987976f34c314064a9c99795d43a024",
+      "bytes": 2452
     },
     {
       "path": "docs/CONTEXT_HANDOFF.md",
-      "sha256": "22d801321dc471e01dc2c1d45d3d53e9ed826d33bf8e7a5b5f5a6a8770f764f7",
-      "bytes": 15066
+      "sha256": "d61a7218414199aade374d293a86e438b39e431a91b020d647a7930d9280207d",
+      "bytes": 16024
     },
     {
       "path": "docs/ENHANCEMENTS.md",
@@ -118,8 +123,8 @@
     },
     {
       "path": "docs/VALIDATION.md",
-      "sha256": "ac538ad9c62ef746c1cb912da169f217a0578b5db30fe203209fee7b0bc3aa15",
-      "bytes": 38284
+      "sha256": "c8113d959eb66114d4a54336187ddb5d65a898e4229da7e7668bd7b4f2b3703b",
+      "bytes": 39880
     },
     {
       "path": "docs/mac-handoff-tests.txt",
@@ -137,9 +142,14 @@
       "bytes": 96
     },
     {
+      "path": "film/chats.py",
+      "sha256": "31738d54e32073152266da2da92762940b0f9e9ad2a7783b051f626df944f955",
+      "bytes": 7226
+    },
+    {
       "path": "film/codex.py",
-      "sha256": "49ba847c04b0f0fa2f3548895f1e544d1257b2876a0334de8a60bf8cdafbdd1e",
-      "bytes": 23501
+      "sha256": "f8a392ed246644687d5d8948ce8136fd35951a6555848ae797c88bad0c6df7ff",
+      "bytes": 30217
     },
     {
       "path": "film/core.py",
@@ -153,8 +163,8 @@
     },
     {
       "path": "film/desktop.py",
-      "sha256": "3f1e97ce07e8c407ed145e819f312e30f3450fcc919244930ec15714093d7cd5",
-      "bytes": 19642
+      "sha256": "7eb47a1f71f4909feeb84260fa9ae3f0699e362df839a183660d61f741f651e0",
+      "bytes": 20075
     },
     {
       "path": "film/editor.py",
@@ -193,13 +203,28 @@
     },
     {
       "path": "film/server.py",
-      "sha256": "31cf38bcc9d7b83615a5ae50870afb0b882744ed1dca97f968be2f1c3db3cc2e",
-      "bytes": 10888
+      "sha256": "924f5bf12e9d902a6a2931a4df942ffb705daa22a8302977304edfedbdf583c4",
+      "bytes": 11394
+    },
+    {
+      "path": "maintenance/AGENTS.md",
+      "sha256": "25b9d7735092b2deb4aa9508e523606dba1b4d090c07ae4e586a15e10e4423d8",
+      "bytes": 2206
+    },
+    {
+      "path": "maintenance/HANDOFF.md",
+      "sha256": "35200f777226801210aaa6b33da594444501a348fb6a3dc827e8336c5132e0cb",
+      "bytes": 8354
+    },
+    {
+      "path": "maintenance/WORKFLOW.md",
+      "sha256": "8360c23c04da4925324d364ddcefa5ab17030c825f3f2d9236b5624b1b6a2286",
+      "bytes": 6416
     },
     {
       "path": "native/FilmEditor.swift",
-      "sha256": "ff0b91b429961ba39f05da4c795ec43bb68cea8cc0428deb9689e86ac2736c22",
-      "bytes": 50372
+      "sha256": "084bf8d1ba91bc5b1625f66a8b11f68ddf1d122321a7ec1dc49baa7551b9f740",
+      "bytes": 50424
     },
     {
       "path": "native/MakeIcon.swift",
@@ -257,6 +282,11 @@
       "bytes": 443
     },
     {
+      "path": "scripts/benchmark_editor.py",
+      "sha256": "bc5a550d7a44988f0ef301fa7e628658648cb349b3eac06150937b9ea0269ca7",
+      "bytes": 6225
+    },
+    {
       "path": "scripts/bootstrap.py",
       "sha256": "44caf220428795747abbc9d255b9d122864797c25ed32a80081687b3e3fe1738",
       "bytes": 2752
@@ -270,6 +300,11 @@
       "path": "scripts/mac_audit.py",
       "sha256": "a359e1ad13264cd5f52c037eb2ee20d13444a56c570975f4c5e209598ccacb93",
       "bytes": 6735
+    },
+    {
+      "path": "scripts/maintenance.py",
+      "sha256": "721022f209a135c707f8cfb29cfdde06e93da203c7a99bd38c169357e297d20d",
+      "bytes": 72193
     },
     {
       "path": "scripts/manage_mac.py",
@@ -350,6 +385,16 @@
       "path": "tests/native_ai_smoke.js",
       "sha256": "4f1a57389e88625afcb783ebaabb26945c7afe46bf67e3ba11a51a5f551fb4eb",
       "bytes": 2464
+    },
+    {
+      "path": "tests/native_chats_acceptance.py",
+      "sha256": "2366f570eca7494ec185e97d0290a889ff28ac2311af199580af6c3b714f3ac4",
+      "bytes": 4610
+    },
+    {
+      "path": "tests/native_chats_smoke.js",
+      "sha256": "2009d7c1547ec6ae3a52ebad983f55a950933f92cfb70a990ae7a372a4afe2c7",
+      "bytes": 3578
     },
     {
       "path": "tests/native_enhance_acceptance.py",
@@ -457,6 +502,11 @@
       "bytes": 7698
     },
     {
+      "path": "tests/test_chats.py",
+      "sha256": "c14b3e2052c7e3a4676e52409bf46faa8accb6aedbb4f4244325ac800819765a",
+      "bytes": 15765
+    },
+    {
       "path": "tests/test_delivery.py",
       "sha256": "db00348f214b850920080b8589e19264364cda9f9d930e25eed3b1089883d110",
       "bytes": 12019
@@ -512,6 +562,11 @@
       "bytes": 1693
     },
     {
+      "path": "tests/test_maintenance.py",
+      "sha256": "5f016714520e3ccfe319d5c52da8db65f4c15f8334643c1e98113bf004ab4896",
+      "bytes": 22642
+    },
+    {
       "path": "tests/test_managed_shotcut.py",
       "sha256": "5f45fe280c3d2f4e446f6eb19379d83932002d184e5f21394d7720a5f56c1469",
       "bytes": 10443
@@ -548,8 +603,8 @@
     },
     {
       "path": "tests/test_token_usage.py",
-      "sha256": "c28bd2229d133a1452cfbc37c802e9cbfd6472b36904c33eeebf8c9341e9af0b",
-      "bytes": 5374
+      "sha256": "121dcc4171a30003779330c23820cc3b765f4d10ae72e0c6129e397bdae739bf",
+      "bytes": 5281
     },
     {
       "path": "web/advanced.css",
@@ -563,8 +618,8 @@
     },
     {
       "path": "web/app.js",
-      "sha256": "f16b6b52d586992745fe72af4341037ae8b0a57b0456f926bd47bcead9c95dcb",
-      "bytes": 68273
+      "sha256": "0919b2527119f9780ba2001a013514a04e706f59d5dc14d2e30576b7df445b62",
+      "bytes": 70633
     },
     {
       "path": "web/assistant.css",
@@ -575,6 +630,16 @@
       "path": "web/assistant.js",
       "sha256": "589ee5c0da63f0ebfa48360f51351517ee828cb9f87529914319e4c93fddcfff",
       "bytes": 8450
+    },
+    {
+      "path": "web/chats.css",
+      "sha256": "3af9af402ecce8370a44f7f00dfa6d268350293a914f9fc52d45302e24ccd5da",
+      "bytes": 1273
+    },
+    {
+      "path": "web/chats.js",
+      "sha256": "6b9ba092a6a047c7f44f585dac0c21791ecea02d07af875f485d8f172491f95b",
+      "bytes": 5026
     },
     {
       "path": "web/desktop.js",
@@ -593,8 +658,8 @@
     },
     {
       "path": "web/index.html",
-      "sha256": "ddde6990b65afb6c02f723fe7e2dfba84663928b1a4831093287927ed4b307b2",
-      "bytes": 13486
+      "sha256": "544a4bf506e2bf3513773af9d1660764810cc7f655e6fe65f73f64b2f4dadb20",
+      "bytes": 14848
     },
     {
       "path": "web/music.css",

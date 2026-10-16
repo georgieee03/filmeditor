@@ -1,5 +1,21 @@
 # FilmEditor continuation handoff
 
+## Maintenance setup — 2026-10-11
+
+The canonical checkout is now `/Users/georgejobi/filmeditor/source`. Read
+`maintenance/AGENTS.md`, `WORKFLOW.md`, and `HANDOFF.md` for team roles, cleanup,
+chat coordination and continuation. Use this canonical workdir for all future
+tasks. Remove the Kden alias only after runtime and saved chat paths no longer
+need it; the owner is updating supported Codex project settings. Private current
+measurement/relocation evidence stays in ignored `reports/maintenance-20261011/`.
+Original media and approved edits remain under `~/Movies/FilmEditor`.
+
+The maintenance build adds named embedded chats with preserved history and token
+usage, serialized switching/startup and stale-response guards. Source checks
+passed 288 tests. Installed native UI/persistence qualification uses fixture
+history with no model calls and keeps the shared timeline unchanged. See
+`CHATS.md`; this differs from the earlier live music-edit proof.
+
 ## Current task and release lineage
 
 Repository: https://github.com/georgieee03/filmeditor, branch `main`. Native rebuild baseline `9d2cdd1`; home-screen zero-FPS fix `c7faceb03e771843826dfc8ec9e42705c5542e4d`; previous playback/enhancement release `d7d53a9a0a1bea42f05ba4efefec1c41df78264c`. The latest follow-up validates the complete native Codex music-edit workflow on four real movies and a user-supplied song, adds independent output checks, and preserves the original result for user review. The current source also adds beat-frame cut planning, bounded reference analysis/audio extraction, per-thread token reporting, selected-project desktop MCP routing and completed-video delivery folders; native qualification is recorded in the latest validation entry. The earlier Photos/drop/dark-interface release was `923c98b848c17802b996d23ee59404a2d14d8955`. The previous follow-up repaired stream selection and UI refresh behavior and added local enhancement jobs. Use `git rev-parse HEAD` and `git ls-remote origin refs/heads/main` for the exact current release; historical hashes below identify evidence, not the newest build.

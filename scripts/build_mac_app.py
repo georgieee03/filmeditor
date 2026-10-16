@@ -81,8 +81,19 @@ def main():
     engine={
         'FILM_FFMPEG':require(env.get('FILM_FFMPEG','/Applications/Shotcut.app/Contents/MacOS/ffmpeg'),'Shotcut FFmpeg'),
         'FILM_FFPROBE':require(env.get('FILM_FFPROBE','/Applications/Shotcut.app/Contents/MacOS/ffprobe'),'Shotcut FFprobe'),
-        'FILM_CODEX':require(env.get('FILM_CODEX') or shutil.which('codex') or '/Applications/ChatGPT.app/Contents/Resources/codex-cli/CodexCLI.app/Contents/MacOS/codex','Codex'),
     }
+    # Claude Code is the embedded chat agent. Without an explicit FILM_CLAUDE the app
+    # finds it at runtime, so a Claude desktop update that moves its bundled CLI keeps working.
+    if env.get('FILM_CLAUDE'): engine['FILM_CLAUDE']=require(env['FILM_CLAUDE'],'Claude Code CLI')
+    else:
+        sys.path.insert(0,str(ROOT))
+        from film.core import claude_cli
+        if not (shutil.which('claude') or claude_cli()):
+            print('Warning: Claude Code CLI not found; install it or set FILM_CLAUDE before using the chat.')
+    # Codex remains an optional rollback provider (FILM_AI_PROVIDER=codex).
+    codex=env.get('FILM_CODEX') or shutil.which('codex') or '/Applications/ChatGPT.app/Contents/Resources/codex-cli/CodexCLI.app/Contents/MacOS/codex'
+    if Path(codex).expanduser().is_file(): engine['FILM_CODEX']=require(codex,'Codex')
+    if env.get('FILM_AI_PROVIDER'): engine['FILM_AI_PROVIDER']=env['FILM_AI_PROVIDER']
     require('/Applications/Shotcut.app/Contents/MacOS/melt','Shotcut MLT')
     require(ROOT/'.deps/shotcut-mcp/scripts/shotcut_mcp_server.py','Pinned Shotcut adapter (run scripts/bootstrap.py)')
     adapter_manifest=verify_bridge(ROOT/'.deps/shotcut-mcp')
@@ -170,7 +181,7 @@ def main():
                 unregister_app(registry,output)
                 command([registry,'-f',installed],capture_output=True,text=True)
             print('Installed '+str(installed))
-        print('This app bundles Python, the UI and adapters. Shotcut, Node, Chrome and authenticated Codex remain installed engines.')
+        print('This app bundles Python, the UI and adapters. Shotcut, Node, Chrome and the signed-in Claude Code CLI remain installed engines.')
     finally: shutil.rmtree(staging,ignore_errors=True)
 
 if __name__=='__main__':

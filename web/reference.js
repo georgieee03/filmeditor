@@ -61,7 +61,7 @@
     try{const extracted=await call('film_extract_audio',args);await refresh(true);status.textContent=`Created ${extracted.asset.name} (${Number(extracted.duration_seconds).toFixed(2)} s). The source video is preserved.`;notice('Extracted audio added to the Project panel.');if(state.assets.some(item=>item.id===extracted.asset.id))await selectAsset(extracted.asset.id);}
     catch(error){status.textContent=errorText(error);throw error;}finally{busy=false;sync();}
   });extract.id='reference-extract';
-  const review=button('Review with Codex',()=>{
+  const review=button('Review with Claude',()=>{
     const args=windowArgs();
     const prompt=`Review imported edited reference video asset_id=${JSON.stringify(args.asset_id)} from ${args.start_seconds} s for up to ${args.max_seconds} s. `+
       `Use film_reference_analyze, then film_view_image on the contact sheet and relevant individual review frames. `+

@@ -26,7 +26,7 @@ def main():
         fixture=ROOT/'tests/fixture_engine.py'
         source=root/'synthetic-camera-test.mp4'
         subprocess.run(['ffmpeg','-v','error','-f','lavfi','-i','testsrc2=size=360x640:rate=30','-t','1','-c:v','libx264','-threads','1',str(source)],check=True)
-        with patch.dict(os.environ,{'FILM_SHOTCUT_MCP':str(fixture),'FILM_CODEX':str(fixture),'FILM_HYPERFRAMES':str(fixture)}):
+        with patch.dict(os.environ,{'FILM_SHOTCUT_MCP':str(fixture),'FILM_CODEX':str(fixture),'FILM_CLAUDE':str(ROOT/'tests/fixture_claude.py'),'FILM_HYPERFRAMES':str(fixture)}):
             server=FilmServer(ws,0); thread=threading.Thread(target=server.serve_forever,daemon=True); thread.start()
             atomic(ws.root/'.film/connection.json',json.dumps({'url':server.origin,'token':server.token}).encode())
             errors=[]
@@ -51,10 +51,13 @@ def main():
                     page.locator('#source-frame').click()
                     expect(page.locator('#image')).to_be_visible()
                     page.locator('#connect-codex').click()
-                    expect(page.locator('#model option')).to_have_count(2)
+                    expect(page.locator('#model option')).to_have_count(3)
+                    expect(page.locator('#assistant-name')).to_have_text('Claude')
                     page.locator('#prompt').fill('Read the active project and verify the shared workspace.')
                     page.locator('#send').click()
-                    expect(page.locator('#messages')).to_contain_text('Fixture edit response')
+                    expect(page.locator('#messages')).to_contain_text('Fixture Claude response.')
+                    expect(page.locator('#messages')).not_to_contain_text('DO NOT DISPLAY')
+                    expect(page.locator('#codex-token-usage')).to_contain_text('Claude conversation usage')
                     page.screenshot(path=str(ROOT/'reports/ui-smoke.png'),full_page=True)
                     page.locator('.tab[data-page=motion]').click()
                     page.locator('#scene-template').click()
@@ -68,7 +71,7 @@ def main():
                     assert not errors, errors
                     assert len(ws.data['assets'])==2
                     browser.close()
-                    print('Browser smoke passed: load, streamed import, source frame, timeline create/append, fixture Codex chat, motion fixture round-trip; zero JS errors.')
+                    print('Browser smoke passed: load, streamed import, source frame, timeline create/append, fixture Claude chat, motion fixture round-trip; zero JS errors.')
             finally:
                 server.shutdown(); server.codex.close(); ws.close(); server.server_close(); thread.join()
 

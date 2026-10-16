@@ -1,10 +1,14 @@
 # FilmEditor AI provider and workspace handoff
 
-Reviewed against the FilmEditor source and the official Codex App Server, Claude Agent SDK, and Model Context Protocol documentation on 2026-10-08. This is an implementation handoff and a design note for a possible future Claude provider. It does not claim Claude support is implemented.
+Originally reviewed against the FilmEditor source and the official Codex App Server, Claude Agent SDK, and Model Context Protocol documentation on 2026-10-08. Updated 2026-10-16 when Claude became the embedded chat provider.
 
 ## Current implementation status
 
-FilmEditor currently has one AI provider: the `Codex` class in [`film/codex.py`](../film/codex.py), which starts the installed Codex CLI in `app-server` mode and uses the user's existing ChatGPT sign-in. There is no Claude provider, provider selector, Anthropic authentication flow, Claude Agent SDK dependency, or shared multi-provider conversation schema. Do not set Claude as a project provider or tell users that an Anthropic account can use their Codex/ChatGPT authentication.
+FilmEditor's embedded chat now runs **Claude** through the installed Claude Code CLI ([`film/claude.py`](../film/claude.py)). The original Codex adapter ([`film/codex.py`](../film/codex.py)) is unchanged in behavior and remains selectable with `FILM_AI_PROVIDER=codex`. Both subclass [`film/assistant.py`](../film/assistant.py), which owns named chats, the bounded event log the UI polls, and the saved permission mode. The UI routes keep their original `/api/codex/*` names and internal identifiers so existing acceptance tooling keeps working; user-visible text uses the provider label.
+
+Claude support is covered by fixture-backed unit tests (`tests/test_claude.py` with `tests/fixture_claude.py`) and one **live, read-only native check** on 2026-10-16. The installed app (rebuilt that day, valid ad-hoc signature before and after) opened a disposable project containing one 2-second synthetic test pattern in smoke mode. Through the real chat panel it connected to the signed-in Claude Code 2.1.299 CLI (`claude.ai` sign-in, default model), listed 13 models, and completed one turn in about 16 seconds. In that turn Claude called `film_status`, `film_assets` and `inspect_project` over the pinned MCP server. One `inspect_project` call failed and was retried successfully. Claude returned the correct file name and revision prefix. The run had no approval events and no edit or render tools, and the source was unchanged. The usage meter showed 164,382 reported tokens, mostly cache reads. The backend stopped cleanly on exit. Private evidence: `reports/claude-live-20261016/`.
+
+Still not run with Claude: a revision-checked edit, preview/export rendering, the AI edit/render workflow, real camera media, interrupt and approval prompts against the live CLI, and rate-limit behavior. The earlier live and native AI evidence below was recorded with Codex.
 
 The provider-independent boundary already exists below the model session: FilmEditor exposes its project and engine tools through MCP over stdio. Codex starts that MCP client as a child process; that child reaches the open native app over the current project's private Unix socket. A future agent host can call the same MCP tools if it can launch the stdio adapter, but provider auth, session state, permissions, streamed events, and user-visible model selection still need a dedicated adapter.
 
@@ -24,7 +28,7 @@ Two initial tool calls had invalid arguments (`progressive=true` where an intege
 
 The provider-neutral tools now include `film_music_cut_plan`, `film_reference_analyze`, `film_extract_audio` and `film_export_info`. The plan returns exact frame boundaries; a separate revision-safe edit authors them. Reference measurements return candidates, review images and bounded audio proximity, not exact transition reconstruction. Extraction creates an audio asset. Final `render_status` preserves engine status and may include `delivery_path` or `delivery_warning`; the host verifies an actual non-artwork video stream and publishes only completed exports to the named videos-only folder. Keep these contracts when adding another AI provider.
 
-`film/codex.py` handles `thread/tokenUsage/updated`, normalizes provided total/last counters, scopes them to the parent thread, persists the latest report and clears it on New chat. `web/token-usage.js` shows thread totals and latest reported model usage; `last` is not claimed to aggregate an entire user turn. Model context capacity is not subscription balance. A Claude adapter would need its own event normalization and accurate unavailable states. Claude remains unimplemented.
+`film/codex.py` handles `thread/tokenUsage/updated`, normalizes provided total/last counters and persists the latest report per named project chat and provider thread. New chat selects a new conversation without deleting the old history or meter. `web/token-usage.js` shows thread totals and latest reported model usage; `last` is not claimed to aggregate an entire user turn. Model context capacity is not subscription balance. The Claude adapter normalizes its own `result.usage` into the same meter fields; see [Claude Code provider](#claude-code-provider). See [Project chats](CHATS.md) for the serialized conversation lifecycle and migration contract.
 
 The app's Codex MCP child now uses `--pin-project`. An external MCP connection to the library root follows the native selected project and must call `film_assets` after each switch; the backend binds that client to the selection epoch and rejects stale calls. Client IDs are independent; older local adapters use kernel Unix peer PID where supported. Home has no editing target. Native app navigation sets selection through trusted IPC. These two conversations share project files and revision history, not conversation history. See [BEATS_REFERENCE_EXPORTS.md](BEATS_REFERENCE_EXPORTS.md).
 
@@ -85,7 +89,7 @@ The actual `INSTRUCTIONS` in `film/codex.py` tell Codex to use FilmEditor MCP to
 
 `turn/started` captures the active turn ID and leaves the session busy. `turn/completed` for that same turn clears the busy flag and pending requests and emits `finished`. Child-thread start/completion is reduced to activity status; the parent ignores other child-thread notifications. The Stop button sends `turn/interrupt` with the active thread and turn IDs. When an app-server request arrives with an ID, FilmEditor stores the supported approval/user-input request and answers it through `/api/codex/approve`: command/file requests receive `decision: accept|decline`, user-input requests receive an answers object, and MCP elicitation receives an accept/decline action plus content. An additional permission-grant request is answered with an empty permission set and a notice. Other unsupported host requests receive a `-32601` error with “not approved.” A `serverRequest/resolved` notification removes the matching stored request.
 
-The chat history file is refreshed when a `user`, completed `message`, `finished`, or `error` event is emitted. Each refresh serializes the current retained event deque while excluding `text` deltas. As a result, earlier `activity`, `approval`, and `notice` events can also be present in that snapshot; inspect and redact those fields before treating `.film/chat.json` as a final-chat-only transcript. A provider migration must not log model reasoning, raw tool arguments, private signed media URLs, credentials, or user footage. A process restart gets a new epoch; the saved conversation thread is resumed when the next turn starts. `reset` clears the saved thread ID and local chat events. Permission reconfiguration closes the app-server process and reconnects, while retaining the project's saved thread ID.
+The chat history file is refreshed when a `user`, completed `message`, `finished`, or `error` event is emitted. Each refresh serializes the current retained event deque while excluding `text` deltas. As a result, earlier `activity`, `approval`, and `notice` events can also be present in that snapshot; inspect and redact those fields before treating a saved history as a final-chat-only transcript. Legacy `.film/chat.json` is preserved during migration; named chats keep separate private histories. A provider migration must not log model reasoning, raw tool arguments, private signed media URLs, credentials, or user footage. A process restart gets a new epoch; the selected conversation thread is resumed when the next turn starts. `reset` now creates and selects a new named chat while preserving prior conversations. Permission reconfiguration closes the app-server process and reconnects, while retaining the selected chat's saved thread ID.
 
 Codex permission requests for command/file-change approval, user input, and MCP elicitation are surfaced in the pending-request list. In full-access mode the thread policy is `approvalPolicy="never"` with `sandbox="danger-full-access"`; each turn repeats the policy as `sandboxPolicy.type="dangerFullAccess"`. `auto-review` sets the approval reviewer to `auto_review`, and `ask` uses on-request approval with workspace-write sandboxing. These exact Codex settings are not generic permission strings. A live check showed one benign command ran without approval events, and the native manual check was read-only project inspection plus a benign shell command; those checks establish permission behavior only. The separate source-backend and corrected installed-native synthetic AI edit/export tests passed without approval events. The native test also completed MLT preview/status MCP calls without failures and left the app signature valid after the turn.
 
@@ -135,43 +139,62 @@ The dedicated editor API at `/api/editor/edit` checks that the supplied project 
 
 HyperFrames scene work is a separate local render path: Codex edits a trusted local HTML scene with revision checking, accesses imported media through the asset tool, runs local HyperFrames/GSAP rendering, polls `film_job`, and appends a completed output only when requested. Do not conflate a scene render with a timeline export or claim alpha based on the filename; inspect its actual stream and composite.
 
-## Future Claude Agent SDK adapter (design only)
+## Claude Code provider
 
-Anthropic's current Python Agent SDK can host the Claude Code agent loop from a Python application. Its documented `ClaudeSDKClient` keeps a conversation across requests and exposes `query`, `receive_response`, `interrupt`, model selection, permission-mode changes, and session IDs. It can start FilmEditor's MCP adapter as a stdio MCP server. This provides a plausible provider integration seam, but it is not equivalent to `Codex.app-server` and has not been wired into FilmEditor or tested with FilmEditor's native UI.
+### Process and protocol
 
-### Authentication is separate
+`Claude.connect()` finds the CLI (`FILM_CLAUDE`, `PATH`, the documented install locations, then the newest CLI bundled with the Claude desktop app) and checks `claude auth status`. It only reads `loggedIn`, `authMethod` and `apiProvider`, and refuses to start when signed out. It then launches:
 
-Anthropic's Agent SDK quickstart uses an Anthropic Console API key in `ANTHROPIC_API_KEY`; the SDK documentation also lists supported provider credentials for Amazon Bedrock, Google Cloud Vertex AI, and Microsoft Foundry. The current SDK docs say third-party developers must not offer `claude.ai` login or its rate limits unless Anthropic has approved that arrangement. FilmEditor has no such approval or provider integration. A future user must provide an authentication path explicitly supported by Anthropic and the selected cloud provider. Do not assume a ChatGPT login, Codex token, or ChatGPT plan entitlement can authenticate Claude; do not copy credentials between providers.
+```text
+claude -p --input-format stream-json --output-format stream-json --verbose --include-partial-messages
+       --mcp-config <filmeditor stdio server> --strict-mcp-config
+       --append-system-prompt <CLAUDE_INSTRUCTIONS>
+       --permission-prompt-tool stdio <permission flags> [--model M] [--effort E] [--resume SESSION]
+```
 
-If a future integration adds authentication, keep credentials out of the project config, transcript, command line, MCP arguments, logs, and exported project. Use the provider's supported user-facing flow and secure credential storage, pass only the minimum process environment required by the SDK, and make cost/usage policy clear. Anthropic API use or a cloud provider may incur separate charges. Keep FilmEditor's current ChatGPT-backed Codex option independent until a real, tested provider selector exists.
+This is the newline-delimited protocol the Claude Agent SDK uses, carried by the existing bounded `JsonlProcess` transport. FilmEditor sends a `control_request` `initialize`, whose response supplies the model catalog with each model's supported effort levels. `--strict-mcp-config` keeps the user's other MCP servers out of the editor agent. The MCP entry is the same pinned `-B app.py mcp --workspace <workspace> --pin-project` child the Codex adapter uses. `CLAUDECODE` and related variables are removed from the child environment so a nested launch does not inherit another session's identity. No API key is added and no credential is read.
 
-### Permission modes are not interchangeable
+One CLI process serves the active chat while it is idle. A model, effort or permission change, a chat switch, or a process exit starts a new process that resumes the chat's saved session with `--resume`.
 
-Codex Full access currently sends the two distinct values `approvalPolicy="never"` and `sandboxPolicy.type="dangerFullAccess"` to app-server. Claude Agent SDK has its own permission modes, including the broad `bypassPermissions` mode. Anthropic's docs warn that `allowed_tools` is not a restriction when `bypassPermissions` is selected: it auto-approves other tools too. Do not translate mode names by string substitution. If a future Claude option is expected to honor the user's full-access/no-prompt preference, document the operating-system reach, which tools it authorizes, and any sandbox behavior; implement the explicit mapping, interruption, prompt, and UI disclosure separately from Codex settings.
+### Sessions, chats and usage
 
-The safe design boundary is the same: keep per-project workspace enforcement, revision checks, locked-track checks, render paths, and media rights in the FilmEditor backend and MCP tools, regardless of whether the agent host can also execute general filesystem and shell tools. Decide deliberately whether the Claude SDK needs its built-in file/Bash tools or whether it should use only FilmEditor's scoped MCP surface. Those choices produce different authority than the current Codex Full access mode.
+Each named chat stores its Claude session in `claude_session_id`, `claude_token_usage` and `claude_token_usage_session_id` ([`film/chats.py`](../film/chats.py)). The Codex fields `thread_id`, `token_usage` and `token_usage_thread_id` are untouched, so a Codex thread is never resumed as a Claude session. Existing chats keep their history and gain a fresh Claude session on their first Claude turn.
 
-### Preserve the app-facing contract
+Token usage comes from each turn's `result.usage`. Prompt tokens include cache reads and writes, totals accumulate per session, the latest API call's usage gives the "latest model usage" line, and `modelUsage[*].contextWindow` gives the context size. These are reported counts, not billing or plan limits.
 
-A future adapter should implement the current `Codex`-facing service contract or replace it behind an explicit provider interface. The stable UI-facing operations to preserve are:
+### Event mapping
 
-| Operation | Current route or result |
+| Claude Code message | UI event |
 | --- | --- |
-| Connect and list models | `/api/codex/connect` returns model catalog plus checked account metadata. |
-| Start or resume conversation | `/api/codex/start` accepts text, images, model, and effort; returns session/thread and turn IDs. |
-| Poll conversation state | `/api/events?after=<id>` returns the event cursor, busy state, epoch, selected permission mode, pending requests, and normalized events. |
-| Interrupt | `/api/codex/stop` stops the active turn; the UI keeps the composer busy until the terminal event arrives. |
-| Reset conversation | `/api/codex/reset` clears the saved provider thread and chat history for that project. |
-| Change permissions | `/api/codex/configure` updates the selected mode only when no turn is active. |
-| Handle prompts/approvals | `/api/codex/approve` answers a pending request. Question/elicitation prompts must remain distinguishable from policy approvals even though the current UI groups them in one response area. |
+| `stream_event` `text_delta` (top-level turn only) | `text`, keyed by message ID and text-block ordinal |
+| `assistant` text block | `message`, replacing the streamed text for the same key |
+| `assistant` `tool_use` / `user` `tool_result` | `activity` with tool name (MCP prefix stripped) and running/completed/failed; arguments are not shown |
+| `system` `init` | Records the session ID; a `filmeditor` MCP server that is not connected produces a `notice` |
+| `system` `compact_boundary` | `notice` |
+| `control_request` `can_use_tool` | `approval`: `AskUserQuestion` becomes a question card, any other tool an approve/decline card showing a short summary (command, path or URL) |
+| `result` | `finished` with `completed`, `failed` (with the error text) or `interrupted`; permission denials produce a `notice` |
 
-Normalize provider-specific streams to the UI event vocabulary `user`, `text`, `message`, `activity`, `approval`, `notice`, `error`, and `finished`. Do not pass raw reasoning/thinking blocks to `chatEvent`. Preserve stable item IDs so streamed text can be updated and replaced by the completed message. Represent tool starts/results as activity rows; expose the tool name and terminal status, but redact arguments and private paths by default. Represent rate-limit, auth, and session errors as actionable errors, and ensure a terminal `finished` or `error` clears the busy state. The UI should poll through one event API or a transport with equivalent replay/cursor behavior.
+Thinking blocks and subagent text are never shown. Stop sends a `control_request` `interrupt`. If the CLI does not finish the turn within 20 seconds, FilmEditor ends the process and records the turn as interrupted.
 
-For Claude specifically, use `ClaudeSDKClient` for the multi-turn conversation shape. Its documented output types include `UserMessage`, `AssistantMessage`, `SystemMessage`, `ResultMessage`, and optionally `StreamEvent` when `include_partial_messages=True`; its `TextBlock`, `ToolUseBlock`, and `ToolResultBlock` content can be translated to text/completed message and activity events. `ResultMessage.subtype`, `is_error`, `errors`, `permission_denials`, `session_id`, and terminal reason must be reflected in terminal state rather than treating any result as success. `client.interrupt()` is not enough by itself: the SDK docs say to drain the interrupted response stream before reading a new query. Exercise this behavior against the UI's busy/stop lifecycle.
+### Permission modes
 
-Persist a provider namespace and provider-specific session ID per project, for example `assistant.provider` and `assistant.sessions.<provider>`, instead of reusing the current bare `thread_id`. Keep Codex thread IDs separate from Claude session IDs, retain independent histories per provider, and require an explicit reset or migration step when changing provider. Save only the minimum resume metadata. Verify that a selected provider's model ID belongs to its own model catalog and do not reuse a stale model value from browser `localStorage` when switching providers.
+These are explicit mappings, not name translations:
 
-The existing FilmEditor MCP server can remain the tool side of this adapter. Configure Claude's `mcp_servers` with a `type: "stdio"` process that launches `[python, "-B", "app.py", "mcp", "--workspace", <workspace>]` while FilmEditor is running. The `-B` option matters when targeting an installed signed bundle because Python bytecode writes can invalidate its ad-hoc signature; it is not a permission or access boundary. The adapter must preserve environment and path rules for the installed bundle and verify that the returned project/session is the active one. Do not give the agent the connection token; the adapter obtains it from the owner-only project file. The MCP authorization specification says stdio implementations should not use its HTTP OAuth flow and should retrieve credentials from process environment. FilmEditor currently uses an app-specific local socket token from its private connection file rather than standard MCP OAuth. Keep that local session authorization separate from Anthropic/cloud provider authentication; neither token should be reused for the other.
+| FilmEditor mode | Claude Code flags |
+| --- | --- |
+| Full access (default, owner-requested) | `--permission-mode bypassPermissions --dangerously-skip-permissions`: tools run without prompts with the Mac user's file and shell access |
+| Auto mode | `--permission-mode auto --allowedTools=mcp__filmeditor`: Claude Code's auto mode reviews risky actions; FilmEditor's MCP tools run without prompts |
+| Ask | `--permission-mode manual --allowedTools=mcp__filmeditor`: other tools ask through the approval card |
+
+In every mode, revision checks, locked tracks, workspace path guards and render paths are still enforced by the backend and MCP tools. Auto mode depends on the account and model supporting it; the CLI reports an error otherwise.
+
+### Images
+
+Attached PNG/JPEG/WebP references up to 5 MiB are sent as base64 image blocks. Larger ones (up to 20 MiB) are named in the prompt so Claude can inspect them with `film_view_image`.
+
+### Not yet validated with Claude
+
+The migration checklist below still applies. Fixture tests cover the protocol, sessions, resume, permissions, questions, interrupt, failures and images, and the live native check above covers connection, model listing, streaming, read-only MCP tools and usage. Still needed: a real MCP edit that shares undo history with the manual UI, a preview/export through MLT, native-app quit/reopen, and rate-limit behavior. The native acceptance scripts under `tests/native_*` and `tests/real_*` were written for Codex and need Claude-specific evidence collection before they qualify the new provider.
 
 ### Migration validation before enabling a provider
 
@@ -189,7 +212,9 @@ Before adding an actual Claude provider, verify end to end that it can: connect 
 
 ## FilmEditor source map
 
-- [`film/codex.py`](../film/codex.py): current Codex provider, model/account check, thread/turn setup, app-server event normalization, permissions, transcript state, interrupt and reset.
+- [`film/assistant.py`](../film/assistant.py): provider-neutral chats, event log, permission mode and provider selection.
+- [`film/claude.py`](../film/claude.py): Claude Code provider, sign-in check, stream-json normalization, permissions, interrupt and resume.
+- [`film/codex.py`](../film/codex.py): Codex provider, model/account check, thread/turn setup, app-server event normalization, permissions, transcript state, interrupt and reset.
 - [`film/rpc.py`](../film/rpc.py): bounded JSONL child-process transport.
 - [`film/desktop.py`](../film/desktop.py): native project sessions, private Unix socket, media URL signatures, API routing, lifecycle and owned backend stdio.
 - [`app.py`](../app.py): `desktop` backend mode, stdio MCP shim, and boundary normalization for the installed Codex client's optional MCP content-block annotations.
@@ -197,5 +222,5 @@ Before adding an actual Claude provider, verify end to end that it can: connect 
 - [`film/ingest.py`](../film/ingest.py): local allowlisted media detection, reference-profile selection, one-time empty-sequence setup, and render-risk inspection.
 - [`film/editor.py`](../film/editor.py): revision-checked manual edits, lock enforcement, shared undo/redo, immutable previews, render queue.
 - [`web/desktop.js`](../web/desktop.js) and [`native/FilmEditor.swift`](../native/FilmEditor.swift): WKWebView-to-backend native bridge and local media/document handling.
-- [`web/app.js`](../web/app.js): Codex controls, event polling, event rendering, permission controls, generic engine tool dialog, preview and export UI.
+- [`web/app.js`](../web/app.js): chat provider controls, event polling, event rendering, permission controls, generic engine tool dialog, preview and export UI.
 - [`web/assistant.js`](../web/assistant.js) and [`docs/AUTO_DETECTION.md`](AUTO_DETECTION.md): local detection/configuration dialogs, unresolved-evidence Codex setup, and AI edit/render brief; browser detection and source-backend/native live AI edit/export pass on synthetic media.

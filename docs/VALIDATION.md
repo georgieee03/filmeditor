@@ -1,5 +1,31 @@
 # Validation record
 
+## Maintenance and named chats — 2026-10-11
+
+Configured Python 3.12 source checks passed 288 tests without skips after
+workspace relocation. JavaScript syntax and Git whitespace checks passed.
+Astra reviewed plan, execution, primary-source research and orchestration;
+cleanup/reference and chat race findings were corrected with regressions.
+A failed first native attempt exposed missing chat asset routes; the Swift
+allowlist was repaired and the app rebuilt and installed.
+
+Installed AppKit/WKWebView acceptance passed 20 checks plus restart persistence,
+ad-hoc signature verification and unchanged timeline. It covers legacy migration,
+creation, names rendered as text, switching history and token usage, archiving,
+last-chat protection, and an unobstructed manager after dismissing quickstart.
+History/usage in this harness are fixtures; no remote model turns or user-media
+edits were performed. All 33 bundled app/Python/web files matched source.
+Private evidence is under `reports/maintenance/` and
+`reports/maintenance-20261011/`.
+
+An isolated real MLT benchmark rendered exactly 60 synthetic 720p frames,
+fully decoded the export and verified duration. Export wall time was 2.11 seconds;
+one-frame preview was 1.09 seconds. These short measurements do not establish
+long-film or real-camera throughput. The guarded cache plan had zero candidates
+and removed no caches. Duplicate build removal had separate exact authorization
+after verifying equality with the installed app; it was outside that cache plan.
+Workspace/media/Git preservation checks remain in private relocation reports.
+
 ## Beat planning, reference tools, tokens and shared-project editing — 2026-10-11
 
 This follow-up changes production app code and was rebuilt/installed as a native, locally ad-hoc-signed app. **256 source tests passed in 20.395 seconds**; JavaScript syntax checks and the final native checks below also passed. Sol/Luna implementation and Astra independent review used the requested `max` effort. The separate in-app creative turn retained the application's `gpt-6.1-sol` / `xhigh` selection.

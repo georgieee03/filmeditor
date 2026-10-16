@@ -1,5 +1,6 @@
 """State and permission regressions; real-engine/browser acceptance is separate."""
 import hashlib
+import os
 import json
 from pathlib import Path
 from types import SimpleNamespace
@@ -8,6 +9,7 @@ import tempfile
 import threading
 import time
 import unittest
+from unittest import mock
 from unittest.mock import Mock,patch
 from film.core import Workspace
 from film.codex import Codex
@@ -15,10 +17,12 @@ from film.server import FilmServer
 
 class EditorV2Tests(unittest.TestCase):
     def setUp(self):
+        # These cases cover the Codex adapter's policy and app-server protocol.
+        self.provider=mock.patch.dict(os.environ,{'FILM_AI_PROVIDER':'codex'});self.provider.start()
         self.tmp=tempfile.TemporaryDirectory();self.ws=Workspace(Path(self.tmp.name)/'workspace')
         self.server=FilmServer(self.ws,0)
     def tearDown(self):
-        self.server.codex.close();self.server.server_close();self.ws.close();self.tmp.cleanup()
+        self.server.codex.close();self.server.server_close();self.ws.close();self.tmp.cleanup();self.provider.stop()
     def test_full_access_default_and_review_mode_persist(self):
         c=self.server.codex
         self.assertEqual(c.policy()['approvalPolicy'],'never')

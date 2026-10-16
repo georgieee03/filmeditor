@@ -107,6 +107,6 @@ def main():
     try: server.serve_forever()
     except KeyboardInterrupt: pass
     finally:
-        server.library.close(); server.codex.close(); ws.close(); server.server_close(); connection.unlink(missing_ok=True); lock.close()
+        server.library.close(); server.assistant.close(); ws.close(); server.server_close(); connection.unlink(missing_ok=True); lock.close()
 
 if __name__=='__main__': main()
