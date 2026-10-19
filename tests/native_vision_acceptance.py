@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--helper', type=Path, default=ROOT / 'build/FilmEditor.app/Contents/Resources/FilmVision')
+    parser.add_argument('--helper', type=Path, default=(ROOT/'build/FilmEditor.app' if (ROOT/'build/FilmEditor.app').exists() else Path.home()/'Applications/FilmEditor.app')/'Contents/Resources/FilmVision')
     args = parser.parse_args()
     ffmpeg = '/Applications/Shotcut.app/Contents/MacOS/ffmpeg'
     report = {'evidence': 'real Apple Vision, synthetic moving target only', 'passed': False, 'cases': {}}

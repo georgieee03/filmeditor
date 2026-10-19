@@ -15,7 +15,7 @@ from film.desktop import Desktop
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--app', type=Path, default=ROOT/'build/FilmEditor.app')
+    parser.add_argument('--app', type=Path, default=(ROOT/'build/FilmEditor.app' if (ROOT/'build/FilmEditor.app').exists() else Path.home()/'Applications/FilmEditor.app'))
     args = parser.parse_args()
     reports = ROOT/'reports/maintenance/native-chats'/uuid.uuid4().hex[:12]
     reports.mkdir(parents=True, exist_ok=False)

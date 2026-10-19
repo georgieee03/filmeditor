@@ -25,7 +25,7 @@ def checksum(path):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--app', type=Path, default=ROOT/'build/FilmEditor.app')
+    parser.add_argument('--app', type=Path, default=(ROOT/'build/FilmEditor.app' if (ROOT/'build/FilmEditor.app').exists() else Path.home()/'Applications/FilmEditor.app'))
     parser.add_argument('--source', type=Path)
     parser.add_argument('--keep-workspace', type=Path, help='Explicit debug destination; caller owns cleanup')
     args = parser.parse_args()

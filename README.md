@@ -61,7 +61,7 @@ fi
 "$FILM_PYTHON" scripts/build_mac_app.py "${python_prefix[@]}" --install
 ```
 
-The bootstrap step downloads project dependencies into the ignored `.deps/` directory and applies the tracked Shotcut adapter patch. Builds verify the pinned commit and exact patch; unknown dependency edits are preserved and rejected, never reset. It does not install system applications or change Claude or Codex authentication. The build script checks the installed engine/runtime paths and installs `FilmEditor.app` under `~/Applications`.
+The bootstrap step downloads project dependencies into the ignored `.deps/` directory and applies the tracked Shotcut adapter patch. Builds verify the pinned commit and exact patch; unknown dependency edits are preserved and rejected, never reset. It does not install system applications or change Claude or Codex authentication. The build script checks the installed engine/runtime paths and installs `FilmEditor.app` under `~/Applications`. `--install` keeps exactly one copy: it moves the app it replaces to the Trash (restorable until you empty it) and removes the `build/` copy afterwards; pass `--keep-build` to keep the build for native acceptance scripts.
 
 Open the app from Finder or run:
 
