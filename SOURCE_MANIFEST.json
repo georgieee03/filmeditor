@@ -82,6 +82,11 @@
       "bytes": 38758
     },
     {
+      "path": "docs/AUDIT_LOG.md",
+      "sha256": "ab9b420f0d95be6a02fb0abbf6b8ee4afaf0444e5464a171ba769a659d854361",
+      "bytes": 11851
+    },
+    {
       "path": "docs/AUTO_DETECTION.md",
       "sha256": "489fb12c749eeb2db597c311007de0545e1082e02421f06c5210e52c2683babb",
       "bytes": 16737
@@ -100,6 +105,11 @@
       "path": "docs/CLIP_FX.md",
       "sha256": "03cc913bcd16f5bc0ba8ccff157ef39b0c4509babee107ba3e341b442489b149",
       "bytes": 3661
+    },
+    {
+      "path": "docs/COLLABORATOR_GUIDE.md",
+      "sha256": "6772b784d934959e87c407e1f92bf464b557f5cf98d38ffa375f8a07e1a73e37",
+      "bytes": 3532
     },
     {
       "path": "docs/CONTEXT_HANDOFF.md",
