@@ -170,3 +170,88 @@ those models are unavailable in Claude Code, and this session did the work direc
   `reports/claude-live-20261016/`.
 - Not done: a live Claude edit/render or AI edit workflow, commit/push, and regenerating
   `SOURCE_MANIFEST.json` for the new files before `scripts/publish.py`.
+
+## ArtCraft study, fal.ai key moments and Clip FX — 2026-10-16/17
+
+The owner installed ArtCraft 0.41.0 (`~/artcraft/ArtCraft.app`, notarized, Learning Machines
+LLC) and asked for it to be reverse-engineered with REA and its features brought into
+FilmEditor, keeping Claude as the chat. Mid-task the owner ruled out AI-generated images and
+video. fal.ai is used **only to analyze frames** from timeline clips for key moments. The owner
+chose and authorized their own fal.ai key in the login Keychain; AGENTS.md now records this as
+the single API-key exception. Plan and review record:
+`maintenance/plans/2026-10-16-fal-moments-plan.md`.
+
+**Team substitution.** The `astra-reviewer`/`luna-support` project agents were not registered in
+this session. Each role ran as a general-purpose Opus agent, given the role file's brief and its
+pinned effort level. Astra reviewed twice (plan: revise; execution: revise); every finding was
+fixed and then re-checked.
+
+**Shipped (uncommitted).**
+- `film/fal.py`: fal queue client.
+  - Fixed host `queue.fal.run`, built URLs, no redirects.
+  - `X-Fal-Store-IO: 0`; web search and reasoning off.
+  - Daily spend limit with a $0.05 hold per request.
+  - The key is set only through the trusted native `falKey` operation (Swift, `desktop.py`,
+    `desktop.js`).
+- `film/moments.py` and the ✦ Moments panel (`web/moments.*`), with MCP tools
+  `film_moments_*` and `film_fal_status`.
+- `web/clipfx.*`: inspector keyframes with easing, shape masks, blend mode, blur and cinematic
+  bars.
+- Docs: `docs/FAL_MOMENTS.md`, `docs/CLIP_FX.md`.
+- README privacy, SECURITY.md, THIRD_PARTY_NOTICES (ArtCraft Apache-2.0, used as a reference
+  only) and `instructions.py` updated.
+
+**Verified.**
+- Suite: 329 tests OK.
+- `node --check` passes on all web JavaScript; `swiftc -typecheck` passes on the native sources.
+- `tests/real_clipfx_acceptance.py`: 102/102 against a temporary engine project.
+- Frame labels checked against frame content with synthetic video.
+- All fal results are fixtures.
+
+**Installed 2026-10-17.**
+- At the owner's request, ran `scripts/build_mac_app.py --install`.
+- Before installing, the existing rollback `FilmEditor.previous.app` (the Oct 11 17:03 build) was
+  renamed to `FilmEditor.previous-20261016.app`, because the installer deletes that name. The
+  Oct 16 app is now `FilmEditor.previous.app`, and `FilmEditor.previous-20261011.app` is unchanged.
+- Installed bundle checks:
+  - `codesign --verify --deep --strict` passes.
+  - All 42 bundled `app.py`, `film/` and `web/` files are byte-identical to source.
+  - The bundled Python loads the six new tools and strips `FILM_FAL_KEY`.
+- The native binary was compiled from the current `FilmEditor.swift`, which typechecks with the
+  `falKey` case. Swift inlines short literals, so `strings` cannot confirm that case.
+
+**Not done.**
+- No live fal request; it needs the owner's key.
+- No native acceptance run of either panel in the installed app.
+- Rendered look of masks, bars and blend modes not checked.
+- No commit.
+- `SOURCE_MANIFEST.json` not regenerated.
+
+## One installed app and ArtCraft-style UI — 2026-10-19
+
+**One installed app.** The owner wanted exactly one FilmEditor app on the Mac.
+- Moved to the Trash with Finder (restorable until emptied) and unregistered from
+  LaunchServices: the three rollback copies (`FilmEditor.previous*.app`), the `build/` copy, and
+  the app this install replaced.
+- `scripts/build_mac_app.py --install` now moves the app it replaces to the Trash and removes the
+  build output; `--keep-build` keeps the build output.
+- Dev-mode and acceptance-script defaults fall back to `~/Applications/FilmEditor.app` when there
+  is no build copy.
+- Spotlight and LaunchServices now list only `~/Applications/FilmEditor.app`.
+
+**UI overhaul.** New `web/theme.css`, loaded last, matches ArtCraft 0.41.0's shipped design.
+- Tokens were measured from its UI rendered in the in-app browser, with analytics stripped and
+  the Tauri bridge stubbed: `#121212` background, `#171717` panels, `#272727` lines, `#2d81ff`
+  primary, 8–16 px radii, Source Sans 3/Outfit with system fallbacks.
+- Restyled: the pill workspace nav, rounded floating panels, segmented tabs, timeline clips and
+  playhead, raised buttons, all dialogs including module dialogs, and the library cards.
+- Restyling only; no logic changed. The theme was reviewed in browser dev mode on a synthetic
+  project; it has not been viewed in the native app.
+
+**Verification.**
+- 329 tests OK; JavaScript and Swift checks pass; Clip FX engine acceptance 102/102.
+- Rebuilt and installed the app: signature valid, 43 bundled files identical to source.
+- `SOURCE_MANIFEST.json` regenerated from the git-tracked files; `publish.py --dry-run` validates
+  164 files.
+- Committed on branch `artcraft-integrated`; it includes the earlier Claude-conversion commit.
+- No Astra review of the CSS-only theme was run.

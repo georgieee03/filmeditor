@@ -40,6 +40,8 @@ Full access is the default for new FilmEditor projects: Claude runs with `bypass
 
 Claude inference is provided by Anthropic (or the cloud provider configured in Claude Code). Text, selected reference images, extracted frames and other material included in a prompt are processed by that service under the user's account terms. Local media rendering does not make inference offline, and the account's normal plan or API limits apply.
 
+**Key moments (optional, paid).** The ✦ Moments panel samples frames from clips on the timeline. *Extract frames only* stays local. *Analyze with fal.ai* sends those frames and your brief, using your own fal.ai API key, to fal.ai, which routes them through OpenRouter to the model you choose; it returns candidate moments that you can turn into markers, trims or a Selects sequence. The key is stored in your login Keychain, and a daily spend limit (default $1) is enforced before each request. FilmEditor asks fal not to keep request history; OpenRouter and model-vendor retention follow their own terms. See [Key moments](docs/FAL_MOMENTS.md).
+
 The earlier Codex adapter remains available: set `FILM_AI_PROVIDER=codex` (for example in `.local/mac-env.sh` before building) to use the ChatGPT-authenticated Codex CLI instead. See [AI provider handoff](docs/AI_PROVIDER_HANDOFF.md) for both adapters and what has been validated with each.
 
 ## Build and install on macOS
@@ -61,7 +63,7 @@ fi
 "$FILM_PYTHON" scripts/build_mac_app.py "${python_prefix[@]}" --install
 ```
 
-The bootstrap step downloads project dependencies into the ignored `.deps/` directory and applies the tracked Shotcut adapter patch. Builds verify the pinned commit and exact patch; unknown dependency edits are preserved and rejected, never reset. It does not install system applications or change Claude or Codex authentication. The build script checks the installed engine/runtime paths and installs `FilmEditor.app` under `~/Applications`.
+The bootstrap step downloads project dependencies into the ignored `.deps/` directory and applies the tracked Shotcut adapter patch. Builds verify the pinned commit and exact patch; unknown dependency edits are preserved and rejected, never reset. It does not install system applications or change Claude or Codex authentication. The build script checks the installed engine/runtime paths and installs `FilmEditor.app` under `~/Applications`. `--install` keeps exactly one copy: it moves the app it replaces to the Trash (restorable until you empty it) and removes the `build/` copy afterwards; pass `--keep-build` to keep the build for native acceptance scripts.
 
 Open the app from Finder or run:
 

@@ -1,0 +1,29 @@
+/* Clip FX inspector sections (web/clipfx.js), sized for the narrow Effect Controls column. */
+.film-clipfx .film-clipfx-status{font-size:10px;line-height:1.5;color:var(--muted);margin:0 0 6px}
+.film-clipfx .film-clipfx-channels{display:flex;flex-wrap:wrap;gap:4px 10px;margin:2px 0 4px}
+.film-clipfx label.film-clipfx-check{display:inline-flex;align-items:center;justify-content:flex-start;gap:5px;margin:4px 0;font-size:10px;color:#c4cad2;cursor:pointer}
+.film-clipfx label.film-clipfx-check input{width:auto;margin:0;padding:0;accent-color:var(--blue)}
+.film-clipfx label.film-clipfx-check:has(input:disabled){opacity:.45;cursor:default}
+.film-clipfx label select{width:104px;font-size:10px;padding:3px 4px}
+.film-clipfx button{border:1px solid #464a52;font-size:10px;padding:5px 6px;white-space:normal;line-height:1.25}
+.film-clipfx button.film-clipfx-wide{display:block;width:100%;margin:5px 0}
+.film-clipfx button.primary{border-color:#518ee5}
+.film-clipfx .film-clipfx-actions{display:flex;gap:5px;margin:6px 0 2px}
+.film-clipfx .film-clipfx-actions button{flex:1 1 0;min-width:0}
+.film-clipfx .film-clipfx-keys{display:grid;gap:3px;margin:8px 0;max-height:168px;overflow:auto}
+.film-clipfx .film-clipfx-key{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:4px;font-size:10px;color:#c4cad2;padding:2px 3px;border-radius:3px}
+.film-clipfx .film-clipfx-key span{overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.film-clipfx .film-clipfx-key.current{background:#263348;color:var(--blue)}
+.film-clipfx .film-clipfx-key button{padding:1px 6px;border-color:#3d4249}
+.film-clipfx .film-clipfx-note{font-size:10px;line-height:1.5;color:var(--muted);margin:6px 0}
+.film-clipfx .film-clipfx-note:empty{display:none}
+.film-clipfx .film-clipfx-note.warn{color:#e9c98b}
+.film-clipfx .film-clipfx-ramp{white-space:pre-line;color:#b8c0c9}
+.film-clipfx .film-clipfx-message{font-size:10px;line-height:1.5;color:#b3d1b6;margin:8px 0 0;overflow-wrap:anywhere}
+.film-clipfx .film-clipfx-message:empty{display:none}
+.film-clipfx .film-clipfx-message.error{color:#f2a3a3}
+.film-clipfx .film-clipfx-block{border-top:1px solid #30353b;padding:9px 0 5px;margin-top:6px}
+.film-clipfx>div>.film-clipfx-block:first-child{border-top:0;margin-top:0;padding-top:0}
+.film-clipfx .film-clipfx-block h3{display:flex;justify-content:space-between;gap:6px;font-size:10px;font-weight:600;color:#dfe3e8;margin:0 0 2px}
+.film-clipfx .film-clipfx-state{font-weight:400;color:var(--muted);text-align:right}
+.film-clipfx .film-clipfx-state.on{color:var(--blue)}

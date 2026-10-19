@@ -21,6 +21,7 @@
     importPhotos: kind => request('photosDialog', {kind}),
     saveMedia: (url, name) => request('saveMedia', {url, name}),
     revealWorkspace: () => request('revealWorkspace'),
+    falKey: body => request('falKey', body),
     async uploadFiles(files, kind) {
       const assets = [];
       for (const file of files) {

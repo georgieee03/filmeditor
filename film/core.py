@@ -20,6 +20,7 @@ import threading
 import uuid
 import xml.etree.ElementTree as ET
 from .rpc import JsonlProcess
+from . import fal as _fal  # noqa: F401  Imported first so FILM_FAL_KEY never reaches child processes.
 
 ROOT = Path(__file__).resolve().parents[1]
 MEDIA = {'.mp4','.mov','.m4v','.mkv','.webm','.avi','.mts','.mxf','.wav','.mp3','.m4a','.flac','.aac','.ogg','.opus','.aif','.aiff','.wma','.alac','.png','.jpg','.jpeg','.webp','.heic','.heif','.cube','.srt','.vtt'}
@@ -250,9 +251,10 @@ class Workspace:
         from .ingest import FILM_INGEST_TOOLS
         from .enhance import ENHANCE_TOOLS
         from .reference import REFERENCE_TOOLS
+        from .moments import MOMENTS_TOOLS
         try: self.connect_shotcut()
         except Exception as exc: self.engine_error=str(exc)
-        return copy.deepcopy(TOOLS+MUSIC_TOOLS+FILM_INGEST_TOOLS+ENHANCE_TOOLS+REFERENCE_TOOLS+self.engine_tools)
+        return copy.deepcopy(TOOLS+MUSIC_TOOLS+FILM_INGEST_TOOLS+ENHANCE_TOOLS+REFERENCE_TOOLS+MOMENTS_TOOLS+self.engine_tools)
 
     def active(self):
         with self.lock:
@@ -573,7 +575,12 @@ class Workspace:
 
     def call(self,name,args):
         if not isinstance(args,dict): raise ValueError('Arguments must be an object')
-        if name in ('film_reference_analyze','film_extract_audio'):
+        if name.startswith('film_moments_') or name=='film_fal_status':
+            from .moments import Moments
+            with self.lock:
+                if not hasattr(self,'moments'): self.moments=Moments(self)
+            value=self.moments.dispatch(name,args)
+        elif name in ('film_reference_analyze','film_extract_audio'):
             from .reference import Reference
             value=Reference(self).dispatch(name,args)
         elif name.startswith('film_enhance_'):

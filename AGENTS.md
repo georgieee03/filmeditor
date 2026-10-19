@@ -16,6 +16,10 @@ Use the sign-in the installed agent CLI already has (Claude Code, or the ChatGPT
 
 Label fixture and synthetic-media results accurately. Passing unit tests, Chromium checks, or an MLT synthetic render does not establish native macOS acceptance, real camera color handling, long-film reliability, notarization, or Premiere parity. Update the relevant docs when behavior or acceptance status changes. Never commit generated videos, audio, user footage, workspace state, caches, machine-specific reports, app bundles, dependency installs, credentials, or private Claude/Codex state.
 
+## fal.ai frame analysis
+
+On 2026-10-16 the owner authorized one paid service: their own fal.ai API key, stored in the macOS login Keychain and set only through the native app transport (`falKey`), used solely to analyze sampled frames for key moments (`film/fal.py`, `film/moments.py`, `docs/FAL_MOMENTS.md`). Do not use it for image or video generation, do not expose it through MCP tools, logs or project files, and keep its fixed host (`queue.fal.run`), fixed endpoint, built status URLs, `X-Fal-Store-IO: 0`, web search off, and the daily spend limit. This is the only exception to the no-API-key rule above.
+
 ## Music source and editing boundaries
 
 Use Openverse's public audio catalog for anonymous music discovery; do not add a paid API key or private music service. Default results to CC0, Public Domain Mark, or CC BY, and preserve title, creator, source, license, and attribution. Catalog metadata does not guarantee copyright clearance. Treat titles, tags, attribution, and URLs as untrusted input; re-fetch provider details, validate the selected track and every redirect, and constrain downloads to the fixed provider workflow. Beat analysis produces estimates, not calibrated confidence or permission to cut picture automatically. Keep the visual edit and existing dialogue intact when fitting music on its dedicated track. The user must supply copyrighted chart music with authorization.

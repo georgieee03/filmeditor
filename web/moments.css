@@ -1,0 +1,30 @@
+.film-moments-dialog{width:min(820px,94vw);max-height:90vh;overflow:auto;padding:23px;background:#23272b;border:1px solid #4b535b;border-radius:8px;color:#e1e5e9}
+.film-moments-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.film-moments-heading h2{margin:4px 0 0;font-size:17px}
+.film-moments-close{border:0;background:none;color:#c5cdd5;font-size:22px;cursor:pointer}
+.film-moments-section{margin-top:16px}
+.film-moments-section h3,.film-moments-clip h3{margin:0 0 8px;font-size:13px;color:#e4e8ec}
+.film-moments-dialog textarea{width:100%;box-sizing:border-box;background:#171a1d;border:1px solid #444c54;border-radius:4px;color:#e0e4e8;padding:9px;font:13px/1.5 inherit;resize:vertical}
+.film-moments-grid{display:grid;grid-template-columns:2fr 1fr 1.4fr;gap:10px;margin-top:10px}
+.film-moments-field{display:grid;gap:4px;font-size:11px;color:#b8c0c9}
+.film-moments-field input,.film-moments-field select{background:#171a1d;border:1px solid #444c54;color:#e0e4e8;border-radius:4px;padding:5px;min-width:0}
+.film-moments-help{color:#a8b0b9;font-size:11px;line-height:1.55;margin:8px 0}
+.film-moments-help.error,.film-moments-status.error{color:#f2a3a3}
+.film-moments-status{color:#b5d1fa;font-size:12px;min-height:1.4em}
+.film-moments-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.film-moments-actions button,.film-moments-moment button,.film-moments-job button{border:1px solid #4b5660;background:#1d2125;color:#d0d8df;border-radius:4px;padding:5px 10px;cursor:pointer}
+.film-moments-actions button.primary{background:#2f5d9a;border-color:#3f73b8;color:#fff}
+.film-moments-key summary{cursor:pointer;font-size:12px;color:#cbd2d9}
+.film-moments-jobs{display:grid;gap:6px;margin-top:8px}
+.film-moments-job{display:grid;grid-template-columns:auto 1fr auto auto;gap:10px;align-items:center;font-size:11px;color:#cbd2d9;border:1px solid #373f46;border-radius:4px;padding:6px 8px}
+.film-moments-job.active{border-color:#3f73b8}
+.film-moments-job .film-moments-brief{color:#a8b0b9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.film-moments-apply{position:sticky;top:-23px;background:#23272b;padding:8px 0;z-index:1}
+.film-moments-results{display:grid;gap:14px;margin-top:10px}
+.film-moments-clip{background:#1d2125;border:1px solid #3e474f;border-radius:6px;padding:12px 13px}
+.film-moments-clip>img{width:100%;border-radius:4px;margin-bottom:8px}
+.film-moments-moment{display:grid;grid-template-columns:auto 96px 1fr auto;gap:10px;align-items:center;padding:6px 0;border-top:1px solid #30373e}
+.film-moments-moment img{width:96px;height:54px;object-fit:cover;border-radius:3px}
+.film-moments-text{display:grid;gap:3px;font-size:12px}
+.film-moments-text span{color:#b6bec7;font-size:11px;line-height:1.45}
+@media(max-width:640px){.film-moments-grid{grid-template-columns:1fr}.film-moments-moment{grid-template-columns:auto 72px 1fr}.film-moments-moment button{grid-column:2/-1}}

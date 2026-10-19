@@ -1,0 +1,159 @@
+/* ArtCraft-style theme. Loaded last; restyles only, no layout logic.
+   Tokens measured from ArtCraft 0.41.0's shipped UI (shadcn neutral dark + #2d81ff primary). */
+:root{
+  color-scheme:dark;
+  --ac-bg:#121212;
+  --ac-surface:#171717;
+  --ac-raised:#1f1f1f;
+  --ac-hover:#262626;
+  --ac-line:#272727;
+  --ac-control:#2e2e2e;
+  --ac-button:#3e3e41;
+  --ac-button-line:#464646;
+  --ac-text:#fafafa;
+  --ac-soft:#d4d4d4;
+  --ac-muted:#a3a3a3;
+  --ac-faint:#737373;
+  --ac-primary:#2d81ff;
+  --ac-primary-hover:#4a93ff;
+  --ac-primary-soft:#2d81ff1f;
+  --ac-ring:#3b82f6;
+  --ac-danger:#d92626;
+  --ac-radius:8px;
+  --ac-radius-lg:12px;
+  --ac-font:"Source Sans 3","Source Sans Pro",-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;
+  --ac-display:"Outfit",-apple-system,BlinkMacSystemFont,"SF Pro Display",system-ui,sans-serif;
+  --ac-mono:ui-monospace,SFMono-Regular,Menlo,monospace;
+  --ac-appbar:56px;
+  --ac-status:28px;
+  /* Existing FilmEditor tokens, remapped */
+  --bg:var(--ac-bg);--panel:var(--ac-surface);--line:#0c0c0c;--edge:var(--ac-line);
+  --text:var(--ac-text);--muted:var(--ac-muted);--blue:var(--ac-primary);--accent:var(--ac-primary);
+  --surface-hover:var(--ac-hover);
+}
+
+html body{background:var(--ac-bg);color:var(--ac-text);font-family:var(--ac-font);font-size:13px;letter-spacing:0;-webkit-font-smoothing:antialiased}
+h1,h2,h3,.brand,.eyebrow{font-family:var(--ac-display)}
+*{scrollbar-width:thin;scrollbar-color:#3a3a3a transparent}
+::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:#3a3a3a;border-radius:8px}::-webkit-scrollbar-track{background:transparent}
+
+/* Controls */
+html button{border-radius:var(--ac-radius);color:var(--ac-soft);font-weight:500;transition:background-color .15s,border-color .15s,color .15s,box-shadow .15s}
+html button:hover{background:var(--ac-hover);color:var(--ac-text)}
+html button:active{background:#2c2c2c}
+html button:disabled{opacity:.45}
+html button.active{background:var(--ac-primary-soft);border-color:transparent;color:#fff;box-shadow:inset 0 0 0 1px #2d81ff80}
+html button.primary,html .primary{background:var(--ac-primary)!important;border-color:transparent!important;color:#fff!important;font-weight:600}
+html button.primary:hover{background:var(--ac-primary-hover)!important}
+html button.danger{background:var(--ac-danger);border-color:transparent;color:#fff}
+html button.danger:hover{background:#e83a3a}
+html button:focus-visible,html input:focus-visible,html select:focus-visible,html textarea:focus-visible{outline:2px solid var(--ac-ring);outline-offset:1px}
+html input,html select,html textarea{background:var(--ac-surface)!important;border:1px solid var(--ac-control)!important;border-radius:var(--ac-radius)!important;color:var(--ac-text)!important}
+html input:hover,html select:hover,html textarea:hover{border-color:#3d3d3d!important}
+html input[type=checkbox],html input[type=radio]{accent-color:var(--ac-primary)}
+html input[type=range]{accent-color:var(--ac-primary);background:transparent!important;border:0!important}
+html input::placeholder,html textarea::placeholder{color:var(--ac-faint)}
+.hint,.muted{color:var(--ac-muted)}
+
+/* App bar: brand, floating pill nav, centred title, raised actions */
+html .appbar{height:var(--ac-appbar);padding:0 14px;gap:14px;background:var(--ac-bg);border-bottom:1px solid var(--ac-raised);box-shadow:none}
+html .brand{gap:9px;color:var(--ac-text);font-size:15px;font-weight:600;letter-spacing:-.01em}
+html .brand:hover{background:transparent}
+html .brand b{background:linear-gradient(135deg,#2d81ff,#8b5cf6);border:0;border-radius:var(--ac-radius);color:#fff;padding:4px 7px;box-shadow:0 2px 10px #2d81ff40;font-family:var(--ac-display)}
+html .workspaces{background:var(--ac-raised);border:1px solid var(--ac-line);border-radius:9999px;padding:3px;gap:2px;height:42px;align-items:center}
+html .workspaces button{border-radius:9999px;border:0;height:34px;padding:0 14px;font-size:13px;color:var(--ac-soft)}
+html .workspaces button.active{background:var(--ac-primary-soft);color:#fff;box-shadow:inset 0 0 0 1.5px var(--ac-primary);border-bottom:0}
+html .workspaces select{border-radius:9999px!important;height:34px;background:transparent!important;border-color:transparent!important}
+html #project-title{font-family:var(--ac-display);font-size:15px;font-weight:600;color:var(--ac-text)}
+html .appbar>button:not(.brand),html .appbar>div>button{background:var(--ac-button);border:1px solid var(--ac-button-line);color:var(--ac-text);padding:6px 12px}
+html .appbar>button:not(.brand):hover,html .appbar>div>button:hover{background:#4a4a4e}
+
+/* Editor surfaces: rounded panels floating on the app background */
+html #editor{height:calc(100dvh - var(--ac-appbar) - var(--ac-status));gap:6px;padding:6px;background:var(--ac-bg)}
+html .panel{background:var(--ac-surface);border:1px solid var(--ac-line);border-radius:var(--ac-radius-lg)}
+html .panel-title,html .timeline-title{height:44px;padding:0 12px;border-bottom:1px solid var(--ac-line);background:transparent}
+html .panel-title h2,html .timeline-title h2{font-size:14px;font-weight:600;color:var(--ac-text)}
+html .panel-title>span{color:var(--ac-muted);font-size:12px}
+html .panel-resizer:hover{background:#2d81ff55}
+html .bin-tabs,html .monitor-tabs{border-bottom:1px solid var(--ac-line);gap:4px;padding:6px 8px;height:auto;min-height:44px;align-items:center}
+html .bin-tabs button,html .monitor-tabs button{border-radius:var(--ac-radius);border:0;border-bottom:0;padding:6px 10px;font-size:12px;color:var(--ac-muted)}
+html .bin-tabs button.active,html .monitor-tabs button.active{background:var(--ac-hover);color:var(--ac-text);box-shadow:none;border-bottom:0}
+html .bin-footer,html .monitor-info,html .timeline-footer{border-color:var(--ac-line);color:var(--ac-muted)}
+
+/* Media bin cards */
+html .asset{border-radius:10px;padding:5px;border:1px solid transparent}
+html .asset:hover{background:var(--ac-raised);border-color:var(--ac-line)}
+html .asset.selected{border-color:var(--ac-primary);background:#2d81ff14}
+html .asset-thumb{border-radius:var(--ac-radius);background:#0d0d0d}
+html .asset strong{font-size:12px;font-weight:500;color:var(--ac-text)}
+html .asset-label{color:var(--ac-muted);font-size:11px}
+html .asset-time{border-radius:4px;background:#000000b3;font-family:var(--ac-mono)}
+html .empty,html #inspector-empty{color:var(--ac-muted)}
+html .empty-icon{background:var(--ac-raised);border:1px solid var(--ac-line);border-radius:var(--ac-radius-lg);color:var(--ac-soft)}
+
+/* Monitor */
+html .viewer{background:#000;border-radius:var(--ac-radius);margin:8px;overflow:hidden}
+html #timecode,html #timeline-timecode{color:var(--ac-primary);font:500 12px var(--ac-mono);font-variant-numeric:tabular-nums}
+html .transport button.play,html .transport .play{background:var(--ac-button);border:1px solid var(--ac-button-line);border-radius:9999px;color:#fff}
+html #monitor-scrub{accent-color:var(--ac-primary)}
+
+/* Timeline */
+html .timeline-toolbar{height:44px;padding:0 10px;gap:4px;border-bottom:1px solid var(--ac-line)}
+html .timeline-toolbar button{border-radius:6px;padding:5px 8px;font-size:12px}
+html .timeline-toolbar select{background:transparent!important}
+html .track-heading,html .track-header{background:var(--ac-surface);border-right:1px solid var(--ac-line);color:var(--ac-muted)}
+html .track-header strong{font-family:var(--ac-mono);color:var(--ac-soft)}
+html .track-header button.active{background:var(--ac-primary-soft);color:#9cc4ff;box-shadow:none}
+html .track{border-bottom:1px solid var(--ac-raised)}
+html .track.audio{background:#141414}
+html .track-strip{background:repeating-linear-gradient(90deg,transparent,transparent calc(var(--second) - 1px),#ffffff05 calc(var(--second) - 1px),#ffffff05 var(--second))}
+html .track-strip.drag-over{box-shadow:inset 0 0 0 1px var(--ac-primary);background-color:#2d81ff14}
+html .clip{border-radius:7px;background:#1c3a66;border:1px solid #2d81ff99;box-shadow:0 1px 3px #0007}
+html .clip.audio{background:#163d33;border-color:#34d39999}
+html .clip.transition{background:#3b2d63;border-color:#8b5cf6aa}
+html .clip.selected{outline:2px solid #fff;outline-offset:-1px}
+html .clip-name{color:#eaf2ff;font-weight:500;font-size:11px}
+html #playhead,html #playhead>span{background:var(--ac-primary)}
+html .ruler-tick{color:var(--ac-faint);border-left-color:#3f3f3f;font-family:var(--ac-mono)}
+html .ruler-minor{border-left-color:#2a2a2a}
+
+/* Status bar */
+html .statusbar{height:var(--ac-status);background:var(--ac-bg);border-top:1px solid var(--ac-raised);color:var(--ac-muted);font-size:11px}
+html .status-dot{box-shadow:0 0 0 3px #22c55e22}
+
+/* Chat */
+html .composer{background:var(--ac-raised);border:1px solid var(--ac-line);border-radius:14px}
+html .composer textarea{background:transparent!important;border:0!important}
+html #send{background:var(--ac-primary);border-radius:9999px;color:#fff}
+html .suggestion,html .approval,html .job,html .export-item,html .detection-item{background:var(--ac-raised);border:1px solid var(--ac-line);border-radius:10px}
+html .suggestion:hover{border-color:#3a3a3a;background:var(--ac-hover)}
+html #messages article{border-radius:var(--ac-radius-lg)}
+html #messages article code,html #messages article pre{background:#0d0d0d}
+
+/* Project library (home), styled like ArtCraft's landing cards */
+html body{background:radial-gradient(1200px 600px at 10% -10%,#2d81ff14,transparent) fixed,var(--ac-bg)}
+html #project-picker{background:transparent}
+html .library-heading h1{font-family:var(--ac-display);font-size:44px;font-weight:700;letter-spacing:-.02em;color:var(--ac-text)}
+html .library-heading p,html .library-foot{color:var(--ac-muted)}
+html .eyebrow{color:var(--ac-primary);letter-spacing:.12em}
+html .project-card{background:var(--ac-raised);border:1px solid var(--ac-line);border-radius:14px;transition:border-color .15s,transform .15s,background-color .15s}
+html .project-card:hover{background:var(--ac-hover);border-color:#3a3a3a;transform:translateY(-1px)}
+
+/* Every dialog, including feature modules' own panels */
+html dialog,html dialog[class]{background:var(--ac-raised)!important;color:var(--ac-text)!important;border:1px solid var(--ac-line)!important;border-radius:16px!important;box-shadow:0 24px 80px #000c}
+html dialog::backdrop{background:#000a;backdrop-filter:blur(4px)}
+html dialog h2{font-family:var(--ac-display);font-size:19px;font-weight:600;color:var(--ac-text)}
+html dialog h3{color:var(--ac-text)!important}
+html dialog p,html dialog label{color:var(--ac-muted)}
+html .music-result,html .film-moments-clip,html .film-moments-job,html .film-enhance-section,html .film-enhance-job,html .film-advanced-section,html .film-moments-section.film-moments-key{background:var(--ac-surface)!important;border:1px solid var(--ac-line)!important;border-radius:var(--ac-radius-lg)!important}
+html .film-moments-section,html .film-enhance-section{padding:12px 14px}
+html .music-credits,html .music-result pre{background:#0d0d0d!important;border-color:var(--ac-line)!important}
+html .film-moments-actions button,html .film-moments-moment button,html .film-moments-job button,html .music-row button,html .music-result button{background:var(--ac-button);border:1px solid var(--ac-button-line);color:var(--ac-text)}
+html .film-moments-status,html .music-status{color:#8fbaff}
+html .film-moments-apply{background:var(--ac-raised)}
+html details>summary{color:var(--ac-soft)}
+/* Inside the pill nav, keep every item neutral; the active tab carries the blue ring. */
+html .workspaces button.primary{background:transparent!important;color:#8fbaff!important;font-weight:500}
+html .workspaces button.primary:hover{background:var(--ac-hover)!important;color:#fff!important}
+html .appbar button:not(.brand):not(.workspaces button){border-radius:var(--ac-radius)}
+html .appbar #quickstart-open,html .appbar [id*=quickstart]{background:var(--ac-button);border:1px solid var(--ac-button-line);color:var(--ac-text)}

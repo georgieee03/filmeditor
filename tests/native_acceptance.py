@@ -15,7 +15,7 @@ from app import api_request
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--app',type=Path,default=ROOT/'build/FilmEditor.app')
+    parser.add_argument('--app',type=Path,default=(ROOT/'build/FilmEditor.app' if (ROOT/'build/FilmEditor.app').exists() else Path.home()/'Applications/FilmEditor.app'))
     args=parser.parse_args()
     destination=ROOT/'reports/rebuild/native'; destination.mkdir(parents=True,exist_ok=True)
     report={}

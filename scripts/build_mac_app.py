@@ -29,6 +29,12 @@ def unregister_app(registry, app):
     if result.returncode:
         print('LaunchServices cleanup returned '+str(result.returncode)+' for '+str(app)+'; continuing to register the installed app.')
 
+def trash(path):
+    """Move a replaced app to the Trash (recoverable) so only one FilmEditor stays installed."""
+    script='tell application "Finder" to delete (POSIX file '+json.dumps(str(path))+' as alias)'
+    result=subprocess.run(['/usr/bin/osascript','-e',script],capture_output=True,text=True)
+    if result.returncode: raise SystemExit('Could not move '+str(path)+' to the Trash: '+result.stderr.strip())
+
 def local_environment():
     values={}
     path=ROOT/'.local/mac-env.sh'
@@ -72,6 +78,7 @@ def main():
     parser.add_argument('--output',type=Path,default=ROOT/'build/FilmEditor.app')
     parser.add_argument('--python-prefix',type=Path,help='Relocatable standalone CPython prefix')
     parser.add_argument('--no-sign',action='store_true',help='Skip local ad-hoc signing (development only)')
+    parser.add_argument('--keep-build',action='store_true',help='With --install, keep the build output instead of removing it')
     args=parser.parse_args()
     if sys.platform!='darwin': raise SystemExit('The app must be built on macOS with Xcode Command Line Tools.')
     env=local_environment()
@@ -170,17 +177,18 @@ def main():
             registry=Path('/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister')
             if installed.exists():
                 if registry.exists(): unregister_app(registry,installed)
-                backup=installed.with_name('FilmEditor.previous.app')
-                if backup.exists(): shutil.rmtree(backup)
-                installed.rename(backup)
-                if registry.exists(): unregister_app(registry,backup)
+                # The owner wants exactly one FilmEditor app: the replaced copy goes to the
+                # Trash (restorable until emptied) instead of a FilmEditor.previous.app.
+                trash(installed)
             shutil.copytree(output,installed,symlinks=True)
             if registry.exists():
                 # A tested build and a retained legacy launcher can otherwise win
                 # name-based resolution ahead of the newly installed desktop app.
                 unregister_app(registry,output)
-                command([registry,'-f',installed],capture_output=True,text=True)
-            print('Installed '+str(installed))
+            if not args.keep_build:
+                shutil.rmtree(output)   # A byte-identical copy now lives in ~/Applications.
+            if registry.exists(): command([registry,'-f',installed],capture_output=True,text=True)
+            print('Installed '+str(installed)+('' if args.keep_build else '; removed the build copy'))
         print('This app bundles Python, the UI and adapters. Shotcut, Node, Chrome and the signed-in Claude Code CLI remain installed engines.')
     finally: shutil.rmtree(staging,ignore_errors=True)
 

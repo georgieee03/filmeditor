@@ -171,7 +171,7 @@ def decoded_frame_count(ffprobe, path):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--app', type=Path, default=ROOT / 'build/FilmEditor.app')
+    parser.add_argument('--app', type=Path, default=(ROOT/'build/FilmEditor.app' if (ROOT/'build/FilmEditor.app').exists() else Path.home()/'Applications/FilmEditor.app'))
     args = parser.parse_args()
     report_dir = ROOT / 'reports' / 'rebuild' / 'native'
     report_dir.mkdir(parents=True, exist_ok=True)

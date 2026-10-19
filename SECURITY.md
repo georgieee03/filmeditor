@@ -18,6 +18,12 @@ Use prompts that name the intended project and deliverable. Keep secrets and unr
 
 FilmEditor uses the installed Codex CLI and the user's existing ChatGPT authentication. It refuses API-key authentication and strips API-key environment variables before starting Codex. The integration does not read, copy, or display authentication tokens. The user's ChatGPT service processes prompts and any footage details, images, references, or extracted frames deliberately sent to Codex under the account's settings. Local MLT/FFmpeg rendering is separate from hosted Codex inference.
 
+## fal.ai key and frame analysis
+
+Moment analysis is optional and uses the user's own fal.ai API key. The key is set and cleared only through the native app transport, never by an MCP tool, and is stored in the login Keychain with `/usr/bin/security` (passed on standard input, never on a command line). Keychain items created that way can be read by any process running as the same Mac user, including a full-access agent, so keeping the key out of tool results prevents accidental disclosure but is not an isolation boundary. `FILM_FAL_KEY` is honored only in test mode and is removed from the environment before child processes start.
+
+Requests go only to `https://queue.fal.run` over pinned, certificate-verified HTTPS with redirects refused. Status, result and cancel URLs are built from a fixed endpoint and a validated request ID; URLs returned by the service are ignored. Frames are sent as inline JPEG data, not uploaded to fal file storage. Each request sets `X-Fal-Store-IO: 0`, which opts out of fal's request-history storage only; fal routes the request through OpenRouter to the chosen model vendor, whose retention fal does not document. Model output is untrusted text: it is parsed as data, clamped to the analyzed time range, and never treated as instructions. A daily spend ceiling is checked before every request; a request that already started can still be billed after cancellation.
+
 ## Media, projects, and generated files
 
 Imported media and project files are stored in the selected local project workspace. Rendering reads source files and writes new output files. Keep independent backups of camera originals. Do not put source footage, exports, local workspaces, reports, caches, dependency folders, credentials, or app bundles into Git.

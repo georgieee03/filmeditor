@@ -462,7 +462,8 @@ class Enhance:
 
     def _helper(self):
         value = os.environ.get('FILM_VISION_HELPER')
-        path = Path(value).expanduser().resolve() if value else ROOT / 'build/FilmEditor.app/Contents/Resources/FilmVision'
+        candidates = [ROOT / 'build/FilmEditor.app/Contents/Resources/FilmVision', Path.home() / 'Applications/FilmEditor.app/Contents/Resources/FilmVision']
+        path = Path(value).expanduser().resolve() if value else next((p for p in candidates if p.is_file()), candidates[0])
         if not path.is_file() or not os.access(path, os.X_OK):
             raise ValueError('Native tracking helper is unavailable; rebuild FilmEditor or set FILM_VISION_HELPER')
         return str(path)

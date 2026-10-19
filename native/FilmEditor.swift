@@ -155,7 +155,8 @@ final class LocalScheme: NSObject, WKURLSchemeHandler {
         }
         let files = ["/": "index.html", "/index.html": "index.html", "/app.js": "app.js",
                      "/desktop.js": "desktop.js", "/token-usage.js": "token-usage.js", "/chats.js": "chats.js", "/chats.css": "chats.css", "/reference.js": "reference.js", "/style.css": "style.css", "/music.js": "music.js",
-                     "/music.css": "music.css", "/advanced.js": "advanced.js", "/advanced.css": "advanced.css", "/quickstart.js": "quickstart.js", "/quickstart.css": "quickstart.css", "/assistant.js": "assistant.js", "/assistant.css": "assistant.css", "/enhance.js": "enhance.js", "/enhance.css": "enhance.css"]
+                     "/music.css": "music.css", "/advanced.js": "advanced.js", "/advanced.css": "advanced.css", "/quickstart.js": "quickstart.js", "/quickstart.css": "quickstart.css", "/assistant.js": "assistant.js", "/assistant.css": "assistant.css", "/enhance.js": "enhance.js", "/enhance.css": "enhance.css",
+                     "/moments.js": "moments.js", "/moments.css": "moments.css", "/clipfx.js": "clipfx.js", "/clipfx.css": "clipfx.css", "/theme.css": "theme.css"]
         guard let name = files[url.path] else { fail(task, NativeFailure(message: "Resource not found.")); return }
         do {
             let file = resources.appendingPathComponent("app/web/" + name)
@@ -407,6 +408,7 @@ final class Application: NSObject, NSApplicationDelegate, WKScriptMessageHandler
         case "importDialog": importDialog(id: id, kind: body["kind"] as? String ?? "footage", project: senderProject)
         case "photosDialog": importPhotos(id: id, kind: body["kind"] as? String ?? "footage", project: senderProject, route: "photos-button")
         case "upload": backend.request(operation: "upload", project: senderProject, body: body) { [weak self] in self?.resolve(id, $0) }
+        case "falKey": backend.request(operation: "falKey", project: senderProject, body: body) { [weak self] in self?.resolve(id, $0) }
         case "cancelUploads": backend.request(operation: "cancelUploads", project: senderProject) { [weak self] in self?.resolve(id, $0) }
         case "saveMedia": saveMedia(id: id, body: body)
         case "revealWorkspace":

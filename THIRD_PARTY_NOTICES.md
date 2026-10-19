@@ -13,6 +13,8 @@ The repository includes focused patches against the MIT-licensed Shotcut MCP ada
 | MLT / FFmpeg | User-installed with Shotcut | Build-specific licenses; https://www.mltframework.org/ and https://ffmpeg.org/legal.html |
 | GSAP | `gsap@3.12.5`, optional title template | GreenSock's version-specific standard license; not relicensed as MIT. https://github.com/greensock/GSAP |
 | Codex CLI | User-installed | https://github.com/openai/codex and OpenAI service terms |
+| ArtCraft (reference only) | 0.41.0, `storytold/artcraft` | Apache-2.0; https://github.com/storytold/artcraft. Its fal.ai queue client informed `film/fal.py` (fixed-host status validation, `Key` auth, polling). No ArtCraft code is copied. |
+| fal.ai / OpenRouter | User's own account, called over HTTPS | fal.ai and OpenRouter service terms; not bundled |
 
 The app bundle retains the selected CPython runtime's license file. Direct HyperFrames and GSAP versions are pinned. The first npm install still resolves transitive dependency ranges; the generated local package-lock.json is reused by npm ci. This is not a completely reproducible, security-audited dependency distribution. Inspect upgrades before changing pins.
 

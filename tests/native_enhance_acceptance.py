@@ -14,7 +14,7 @@ from film.desktop import Desktop
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--app', type=Path, default=ROOT/'build/FilmEditor.app')
+    parser.add_argument('--app', type=Path, default=(ROOT/'build/FilmEditor.app' if (ROOT/'build/FilmEditor.app').exists() else Path.home()/'Applications/FilmEditor.app'))
     args = parser.parse_args()
     report = {'evidence': 'actual native UI and engines; synthetic target', 'passed': False}
     destination = ROOT/'reports/rebuild/enhance'; destination.mkdir(parents=True, exist_ok=True)

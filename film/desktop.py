@@ -348,6 +348,9 @@ class Desktop:
                 for ident in list(session.uploads): session.upload('cancel',{'id':ident})
             return {'cancelled':True}
         if operation=='workspace': return {'path':str(session.workspace.root)}
+        if operation=='falKey':
+            from .fal import Fal
+            return Fal().native(body)
         raise ValueError('Unknown native operation')
 
     def close(self):
