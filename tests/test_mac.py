@@ -1,5 +1,5 @@
 """Regression checks for measured Mac integration defects (no real-engine claims)."""
-import json, os, tempfile, threading, time, unittest
+import ast, json, os, subprocess, sys, tempfile, threading, time, unittest
 from pathlib import Path
 from unittest import mock
 from film.core import Workspace, unpack
@@ -46,6 +46,38 @@ class MacIntegrationTests(unittest.TestCase):
                 time.sleep(.01)
             args=popen.call_args.args[0]
             self.assertEqual(args[args.index('--fps')+1],'30000/1001');self.assertEqual(args[args.index('--workers')+1],'1')
+    def test_scene_render_child_does_not_inherit_stdio_ipc(self):
+        # Native mode uses the backend's stdin as the app IPC pipe; the HyperFrames CLI
+        # inheriting it made the backend read EOF and exit 0 mid-render (2026-11-22).
+        self.ws.scene_write('test','<div data-composition-id="test"></div>')
+        child=mock.Mock();child.wait.return_value=2
+        with mock.patch.object(self.ws,'executable',return_value='/bin/false'),mock.patch.object(self.ws,'heavy'),mock.patch('film.core.subprocess.Popen',return_value=child) as popen:
+            job=self.ws.scene_render('test')
+            for _ in range(100):
+                if self.ws.jobs[job['id']]['status'] in ('failed','completed'):break
+                time.sleep(.01)
+        self.assertEqual(popen.call_args.kwargs.get('stdin'),subprocess.DEVNULL)
+    def test_media_child_leaves_backend_stdin_untouched(self):
+        # Real child, with fd 0 replaced by a pipe that holds a pending IPC line.
+        read,write=os.pipe(); saved=os.dup(0)
+        try:
+            os.write(write,b'{"id":1}\n'); os.close(write); write=None
+            os.dup2(read,0)
+            r=self.ws.run_media([sys.executable,'-c','import sys;print(repr(sys.stdin.buffer.read()))'],timeout=30)
+            self.assertEqual(r.stdout.strip(),b"b''")
+            self.assertEqual(os.read(0,64),b'{"id":1}\n')
+        finally:
+            os.dup2(saved,0); os.close(saved); os.close(read)
+            if write is not None: os.close(write)
+    def test_backend_children_never_inherit_stdin(self):
+        root=Path(__file__).resolve().parents[1]/'film'; missing=[]
+        for path in sorted(root.glob('*.py')):
+            for node in ast.walk(ast.parse(path.read_text(),str(path))):
+                if not(isinstance(node,ast.Call) and isinstance(node.func,ast.Attribute) and node.func.attr in ('Popen','run','call','check_call','check_output')
+                    and isinstance(node.func.value,ast.Name) and node.func.value.id=='subprocess'): continue
+                names={k.arg for k in node.keywords}
+                if not names&{'stdin','input'} and None not in names: missing.append(f'{path.name}:{node.lineno}')
+        self.assertEqual(missing,[],'Pass stdin=subprocess.DEVNULL (or a pipe): native stdin is the app IPC channel')
     def test_bad_fps_rejected(self):
         for fps in [True,29.97,'1/0','NaN',0,241]:
             with self.assertRaises(ValueError):self.ws.scene_render('test',fps=fps)

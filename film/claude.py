@@ -81,7 +81,7 @@ def tool_summary(name, value):
 def check_login(executable, env):
     """Return Claude Code's sign-in state without reading any credential."""
     try:
-        result=subprocess.run([executable,'auth','status'],capture_output=True,text=True,timeout=30,env=env)
+        result=subprocess.run([executable,'auth','status'],stdin=subprocess.DEVNULL,capture_output=True,text=True,timeout=30,env=env)
         status=json.loads(result.stdout or '{}')
     except (OSError, ValueError, subprocess.TimeoutExpired) as exc:
         raise ValueError('Could not check Claude Code sign-in. Run claude auth status in Terminal.') from exc

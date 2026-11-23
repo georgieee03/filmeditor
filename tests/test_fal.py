@@ -160,9 +160,9 @@ class FalTests(unittest.TestCase):
 
 class KeychainTests(unittest.TestCase):
     def test_key_goes_through_stdin_and_newlines_are_rejected(self):
-        calls=[]
-        def run(argv,input=None,capture_output=None,timeout=None):
-            calls.append((argv,input))
+        calls=[];streams=[]
+        def run(argv,input=None,stdin=None,capture_output=None,timeout=None):
+            calls.append((argv,input));streams.append((input,stdin))
             out=(KEY+'\n').encode() if 'find-generic-password' in argv else b''
             return subprocess.CompletedProcess(argv,0,out,b'')
         with patch.dict(os.environ,{'FILM_FAL_TEST':'0'}),patch('film.fal.subprocess.run',side_effect=run),\
@@ -171,6 +171,8 @@ class KeychainTests(unittest.TestCase):
             add=[c for c in calls if c[0]==['/usr/bin/security','-i']][0]
             self.assertNotIn(KEY,' '.join(add[0]));self.assertIn(KEY.encode(),add[1]);self.assertEqual(add[1].count(b'\n'),1)
             self.assertTrue(all(KEY not in ' '.join(argv) for argv,_ in calls))
+            # Calls without input must not inherit the native app's stdio IPC pipe.
+            self.assertTrue(all(stdin is subprocess.DEVNULL if input is None else stdin is None for input,stdin in streams))
             for bad in (KEY+'\nadd-generic-password -s x -a y -w z','short','has space in it 1234567890','quote"1234567890abcdef'):
                 with self.subTest(bad=bad[:12]),self.assertRaises(FalError):f.set_key(bad)
 

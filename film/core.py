@@ -535,8 +535,10 @@ class Workspace:
                         with self.lock:
                             if self.stopping or self.jobs[ident]['status']=='cancelled': return
                             self.jobs[ident]['status']='running'
+                        # DEVNULL: in native mode stdin is the app's stdio IPC pipe; the Node
+                        # CLI must not read it or change its flags (backend saw EOF, exited 0).
                         child=subprocess.Popen([executable,'render',str(snapshot),'--format',format,'--fps',str(fps),'--quality','high','--workers',str(self.performance['hyperframes_workers']),'--output',str(output)],
-                            cwd=snapshot,stdout=f,stderr=subprocess.STDOUT,start_new_session=True)
+                            cwd=snapshot,stdin=subprocess.DEVNULL,stdout=f,stderr=subprocess.STDOUT,start_new_session=True)
                         with self.lock:
                             self.processes[ident]=child
                             cancelled=self.jobs[ident]['status']=='cancelled' or self.stopping
@@ -545,10 +547,10 @@ class Workspace:
                     with self.lock:
                         if self.jobs[ident]['status']=='cancelled': return
                     if code or not output.is_file() or not output.stat().st_size: raise ValueError(f'Render exited {code}; inspect job log')
-                    r=subprocess.run([self.executable('ffprobe'),'-v','error','-show_streams','-of','json',str(output)],capture_output=True,timeout=60)
+                    r=subprocess.run([self.executable('ffprobe'),'-v','error','-show_streams','-of','json',str(output)],stdin=subprocess.DEVNULL,capture_output=True,timeout=60)
                     info=json.loads(r.stdout) if r.returncode==0 else {}
                     if not any(s.get('codec_type')=='video' for s in info.get('streams',[])): raise ValueError('Output has no video stream')
-                    decoded=subprocess.run([self.executable('ffmpeg'),'-nostdin','-v','error','-xerror','-i',str(output),'-f','null','-'],capture_output=True,timeout=600)
+                    decoded=subprocess.run([self.executable('ffmpeg'),'-nostdin','-v','error','-xerror','-i',str(output),'-f','null','-'],stdin=subprocess.DEVNULL,capture_output=True,timeout=600)
                     if decoded.returncode: raise ValueError('Rendered output failed full decode')
                     with self.lock:
                         if self.jobs[ident]['status']=='cancelled': return
@@ -679,7 +681,7 @@ class Workspace:
         ident='media-'+uuid.uuid4().hex
         with self.lock:
             if self.stopping: raise ValueError('Workspace is closing')
-            child=subprocess.Popen(command,stdout=subprocess.PIPE,stderr=subprocess.PIPE,start_new_session=True)
+            child=subprocess.Popen(command,stdin=subprocess.DEVNULL,stdout=subprocess.PIPE,stderr=subprocess.PIPE,start_new_session=True)
             self.processes[ident]=child
         try:
             try: stdout,stderr=child.communicate(timeout=timeout)

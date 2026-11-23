@@ -92,7 +92,9 @@ class Fal:
 
     # Keychain ------------------------------------------------------------------
     def _security(self,args=(),stdin=None):
-        try: return subprocess.run([SECURITY,*args],input=stdin,capture_output=True,timeout=15)
+        # Without input, never let `security` inherit the native app's stdio IPC pipe.
+        stream={'input':stdin} if stdin is not None else {'stdin':subprocess.DEVNULL}
+        try: return subprocess.run([SECURITY,*args],**stream,capture_output=True,timeout=15)
         except (OSError,subprocess.TimeoutExpired) as exc: raise FalError('macOS Keychain is unavailable') from exc
 
     def key(self):

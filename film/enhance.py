@@ -411,7 +411,7 @@ class Enhance:
         with log.open('ab') as errors:
             with self.ws.lock:
                 self._check(ident)
-                child = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=errors, start_new_session=True)
+                child = subprocess.Popen(command, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=errors, start_new_session=True)
                 self.ws.processes[ident] = child
             def consume():
                 for line in iter(child.stdout.readline, b''):

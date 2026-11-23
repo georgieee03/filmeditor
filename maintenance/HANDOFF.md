@@ -255,3 +255,40 @@ fixed and then re-checked.
   164 files.
 - Committed on branch `artcraft-integrated`; it includes the earlier Claude-conversion commit.
 - No Astra review of the CSS-only theme was run.
+
+## Child processes no longer inherit the native stdio pipe — 2026-11-23
+
+**Bug.** On 2026-11-22, while editing "IRIS_Lab experiment", every `film_scene_render` made
+the backend exit cleanly ("FilmEditor's backend exited (0)") about 1.4 s into HyperFrames'
+compile step, and the render logged `render_cancelled_by_sigterm`. In native mode the backend's
+stdin is the app's stdio IPC pipe (`film/desktop.py`). The HyperFrames Popen passed no `stdin`,
+so the Node CLI inherited that pipe. The backend loop treats an empty `readline()` as EOF and
+returns normally, which matches the exit code 0. Probable mechanism: the CLI read from the pipe
+or changed its shared file flags (e.g. non-blocking). This is inferred, not traced. A manual
+render with `</dev/null` worked.
+
+**Fix (branch `fix/child-stdin-devnull`).** Every backend child launched with `subprocess` now
+gets `stdin=subprocess.DEVNULL` or an explicit pipe:
+- `core.py`: the HyperFrames render, its post-render ffprobe and ffmpeg decode checks, and
+  `run_media` (used by editor, ingest previews, moments, music and reference ffmpeg calls).
+- `enhance.py`: `_process`.
+- `claude.py`: `claude auth status`.
+- `fal.py`: Keychain `security` calls that pass no input. `security -i` still uses its input pipe.
+
+Already safe: `rpc.py` `JsonlProcess` (Claude, Codex, Shotcut MCP bridge) uses `stdin=PIPE`.
+
+**Tests.**
+- `tests/test_mac.py` adds three tests:
+  - The scene-render Popen receives `DEVNULL`.
+  - A real `run_media` child sees empty stdin while a pending IPC line on the parent's fd 0
+    stays unread.
+  - An AST guard fails if any `subprocess` call in `film/` omits `stdin`/`input`.
+- `test_fal.py`'s fake `run` now accepts `stdin` and checks that no-input calls get `DEVNULL`.
+- All three new tests fail on the old code.
+- The full suite passes: 332 tests OK.
+
+**Not verified.**
+- Native-app acceptance: no render was reproduced in the running app. The installed bundle
+  still has the old code until the app is rebuilt and reinstalled.
+- No Astra review.
+- Not pushed.
