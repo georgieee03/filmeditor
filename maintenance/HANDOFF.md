@@ -292,3 +292,79 @@ Already safe: `rpc.py` `JsonlProcess` (Claude, Codex, Shotcut MCP bridge) uses `
   still has the old code until the app is rebuilt and reinstalled.
 - No Astra review.
 - Not pushed.
+
+## Local Whisper transcription — 2026-12-11
+
+The owner asked to bring in https://github.com/openai/whisper, integrate it into the editor,
+and check its VRAM requirements against this Mac. The work is uncommitted on branch
+`fix/child-stdin-devnull`, on top of `fb55371`. Astra/Luna were not used; this session did the
+work directly.
+
+**Hardware.** Apple M1, 8 GB unified memory, 7-core GPU (Metal 4), macOS 26.7.3. There is no
+separate VRAM: Whisper's "Required VRAM" figures come out of shared memory. The rule refuses any
+model above 60% of physical memory, so tiny, base and small are allowed, and medium (~5 GB),
+turbo (~6 GB) and large (~10 GB) are refused. Whisper on MPS fails with a float64 error in its
+word-timestamp alignment, so it runs on CPU in fp32.
+
+**Install.**
+- Whisper is cloned at `86098128c0b4` into `.deps/whisper`.
+- `.deps/whisper-venv` (955 MB) holds openai-whisper 20250625 and torch 2.15.0.
+- tiny, base and small are downloaded to `~/Library/Application Support/FilmEditor/whisper-models`
+  (705 MB).
+- `scripts/setup_whisper.py` reproduces this.
+
+**Shipped.**
+- `film/transcribe.py`: jobs and the four `film_transcribe_*` MCP tools.
+- `film/whisper_runner.py`: runs in the Whisper venv with `-I`.
+- `core.py` registration and agent instructions.
+- A Whisper row in *Edit tools → SRT captions* (`web/advanced.js`) that fills the SRT editor for
+  review.
+- The build passes `FILM_WHISPER_PYTHON`; PyTorch is not bundled.
+- Docs: `docs/TRANSCRIPTION.md`, README, THIRD_PARTY_NOTICES.
+
+**Verified.**
+- 340 tests OK (8 new), with 1 skip, the opt-in live test.
+- `node --check` passes on all web JavaScript.
+- `FILM_TEST_WHISPER=1` live test: real Whisper tiny transcribed synthetic `say` speech through
+  ffmpeg extraction and the backend job.
+- Benchmarks on 59 s of speech: tiny 13 s / 0.9 GB, base 23 s / 1.2 GB, small 57 s / 2.3 GB.
+- The caption UI renders in the retired browser host: model list correct, oversized models
+  disabled.
+
+**Found, not fixed.** The retired browser tests (`tests/browser_projects.py`,
+`browser_smoke.py`) fail on unchanged code: `/api/editor` returns `'path'` with
+`fixture_engine.py`.
+
+**Installed 2026-12-11.**
+- At the owner's request, ran `scripts/build_mac_app.py --install`. The replaced app went to the
+  Trash.
+- Signature is valid. All 45 bundled `app.py`, `film/` and `web/` files are byte-identical to
+  source.
+- `runtime.json` sets `FILM_WHISPER_PYTHON` to the source venv.
+- The bundled Python loads the four tools, imports Whisper and allows tiny, base and small.
+
+**Not done.**
+- No native-app GUI run.
+- No test on real camera dialogue.
+- No commit.
+- `SOURCE_MANIFEST.json` not regenerated.
+
+**Real-media test, 2026-12-11.**
+- The owner supplied 20 long screencasts with spoken dialogue: 9 h 9 min of video, 824,400 frames.
+- FilmEditor's native backend (`film.desktop.Desktop`) ran headless, with the app closed, imported
+  all 20 parts onto one sequence of a library test project, and Whisper base transcribed each part
+  as a separate job. The run took 44 min, 12–13× real time, at about 1.8 GB peak, with free memory
+  at or above 51%. Each part was saved as its own caption track.
+- Fix found by this test: `MAX_SPAN` was raised from 30 to 60 minutes, because 7 parts were longer
+  than 30 minutes. Rebuilt and reinstalled 2026-12-12 with the 60-minute limit: signature valid,
+  45 bundled files byte-identical to source, bundled Python reports `MAX_SPAN` 3600 and allows
+  tiny, base and small.
+- Spot checks against burned-in captions matched; Whisper small was used to re-check unclear lines.
+
+## Push to GitHub — 2026-12-14
+
+The owner asked to review the workspace chats and push the updates, including Whisper, to a
+branch. The Whisper work and the stdin fix (`fb55371`) were pushed together on
+`whisper-transcription`, based on `artcraft-integrated`. `SOURCE_MANIFEST.json` was regenerated
+from the tracked files. The real-media test details above were summarized without the private
+source material because the repository is public.

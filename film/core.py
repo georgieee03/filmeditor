@@ -252,9 +252,10 @@ class Workspace:
         from .enhance import ENHANCE_TOOLS
         from .reference import REFERENCE_TOOLS
         from .moments import MOMENTS_TOOLS
+        from .transcribe import TRANSCRIBE_TOOLS
         try: self.connect_shotcut()
         except Exception as exc: self.engine_error=str(exc)
-        return copy.deepcopy(TOOLS+MUSIC_TOOLS+FILM_INGEST_TOOLS+ENHANCE_TOOLS+REFERENCE_TOOLS+MOMENTS_TOOLS+self.engine_tools)
+        return copy.deepcopy(TOOLS+MUSIC_TOOLS+FILM_INGEST_TOOLS+ENHANCE_TOOLS+REFERENCE_TOOLS+MOMENTS_TOOLS+TRANSCRIBE_TOOLS+self.engine_tools)
 
     def active(self):
         with self.lock:
@@ -582,6 +583,11 @@ class Workspace:
             with self.lock:
                 if not hasattr(self,'moments'): self.moments=Moments(self)
             value=self.moments.dispatch(name,args)
+        elif name.startswith('film_transcribe_'):
+            from .transcribe import Transcribe
+            with self.lock:
+                if not hasattr(self,'transcriber'): self.transcriber=Transcribe(self)
+            value=self.transcriber.dispatch(name,args)
         elif name in ('film_reference_analyze','film_extract_audio'):
             from .reference import Reference
             value=Reference(self).dispatch(name,args)

@@ -186,6 +186,85 @@
   captionText.rows = 8;
   captionText.spellcheck = false;
   captionText.placeholder = '1\n00:00:00,000 --> 00:00:02,000\nCaption text';
+  // Whisper speech-to-text runs locally in the backend; the result fills the caption text for review.
+  const whisperModel = el('select'); whisperModel.id = 'film-advanced-whisper-model';
+  const whisperLanguage = input('film-advanced-whisper-language', 'text');
+  whisperLanguage.placeholder = 'auto'; whisperLanguage.maxLength = 3; whisperLanguage.size = 5;
+  whisperLanguage.title = 'ISO 639-1 language code such as en or es. Leave empty to detect it.';
+  const whisperAudio = input('film-advanced-whisper-audio', 'checkbox');
+  const whisperAudioWrap = el('label', undefined, 'film-advanced-check');
+  whisperAudioWrap.append(whisperAudio, el('span', 'Include audio-track clips'));
+  const whisperStatus = el('p', 'Transcribes speech on this Mac with OpenAI Whisper. Audio is not uploaded; a model downloads once on first use.', 'film-advanced-help');
+  whisperStatus.id = 'film-advanced-whisper-status';
+  const whisperRow = el('div', undefined, 'film-advanced-actions');
+  let whisperJob = null, whisperTimer = null, whisperLoaded = false;
+  const whisperStart = action('Transcribe sequence', async () => {
+    if (whisperJob) throw new Error('A transcription is already running.');
+    const args = { model: whisperModel.value || 'base', include_audio_tracks: whisperAudio.checked };
+    const language = whisperLanguage.value.trim().toLowerCase();
+    if (language) args.language = language;
+    const job = await call('film_transcribe_start', args);
+    whisperJob = job.id;
+    whisperCancel.hidden = false;
+    whisperStatus.textContent = 'Transcribing ' + job.clips.length + ' clip(s) with ' + job.model + '…';
+    pollWhisper();
+  }, 'film-advanced-primary');
+  whisperStart.id = 'film-advanced-whisper-start';
+  const whisperCancel = action('Cancel', async () => {
+    if (whisperJob) await call('film_transcribe_cancel', { job_id: whisperJob });
+  });
+  whisperCancel.hidden = true;
+  whisperRow.append(whisperModel, whisperLanguage, whisperAudioWrap, whisperStart, whisperCancel);
+  async function loadWhisper() {
+    if (whisperLoaded) return;
+    whisperLoaded = true;
+    try {
+      const info = await call('film_transcribe_status', {});
+      whisperModel.replaceChildren();
+      for (const m of info.system?.models || []) {
+        const option = el('option', m.model + ' · ~' + m.memory_gb + ' GB' + (m.downloaded?.includes(m.model) ? '' : ' · ' + m.download_mb + ' MB download') + (m.fits ? '' : ' · too large for this Mac'));
+        option.value = m.model; option.disabled = !m.fits; option.title = m.reason || '';
+        whisperModel.append(option);
+      }
+      whisperModel.value = info.system?.default_model || 'base';
+      if (!info.whisper?.installed) {
+        whisperStart.disabled = true;
+        whisperStatus.textContent = 'Whisper is not installed: ' + (info.whisper?.error || '') + ' Run python3 scripts/setup_whisper.py in the FilmEditor source folder.';
+      } else whisperStatus.textContent = 'Local OpenAI Whisper ' + info.whisper.whisper + ' on CPU · this Mac has ' + info.system.memory_gb + ' GB unified memory.';
+      const running = (info.jobs || []).find(job => ['queued', 'running'].includes(job.status));
+      if (running) { whisperJob = running.id; whisperCancel.hidden = false; pollWhisper(); }
+    } catch (error) {
+      whisperLoaded = false;
+      whisperStatus.textContent = 'Whisper status unavailable: ' + errorText(error);
+    }
+  }
+  async function pollWhisper() {
+    clearTimeout(whisperTimer);
+    if (!whisperJob) return;
+    try {
+      const job = await call('film_transcribe_status', { job_id: whisperJob });
+      if (job.status === 'completed') {
+        whisperJob = null; whisperCancel.hidden = true;
+        if (!job.cues?.length) { whisperStatus.textContent = 'No speech was recognized.'; return; }
+        captionText.value = job.srt;
+        captionName.value = 'Transcript';
+        captionLanguage.value = job.track_language || 'und';
+        whisperStatus.textContent = job.cues.length + ' caption cue(s) from Whisper ' + job.model + '. Speech recognition is approximate: review the text, then Save captions.';
+        notice('Transcript ready for review in the caption editor.');
+        return;
+      }
+      if (['failed', 'cancelled'].includes(job.status)) {
+        whisperJob = null; whisperCancel.hidden = true;
+        whisperStatus.textContent = 'Transcription ' + job.status + (job.error ? ': ' + job.error : '.');
+        return;
+      }
+      whisperStatus.textContent = 'Whisper ' + job.model + ' · ' + (job.stage || job.status) + ' · ' + Math.round((job.progress || 0) * 100) + '%';
+    } catch (error) {
+      whisperStatus.textContent = 'Could not read transcription status: ' + errorText(error);
+    }
+    whisperTimer = setTimeout(pollWhisper, 1500);
+  }
+  captionSection.append(row('Whisper model', whisperRow), whisperStatus);
   captionSection.append(captionLoadRow, row('Track name', captionName), row('Language code', captionLanguage), burnWrap,
     row('Import SRT', captionFile), row('Caption text', captionText));
   const captionActions = el('div', undefined, 'film-advanced-actions');
@@ -225,6 +304,7 @@
   anchor?.insertAdjacentElement('afterend', open);
   open.addEventListener('click', () => {
     updateDialog();
+    loadWhisper();
     if (!dialog.open) dialog.showModal();
   });
 

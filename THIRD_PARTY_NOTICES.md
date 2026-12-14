@@ -15,6 +15,8 @@ The repository includes focused patches against the MIT-licensed Shotcut MCP ada
 | Codex CLI | User-installed | https://github.com/openai/codex and OpenAI service terms |
 | ArtCraft (reference only) | 0.41.0, `storytold/artcraft` | Apache-2.0; https://github.com/storytold/artcraft. Its fal.ai queue client informed `film/fal.py` (fixed-host status validation, `Key` auth, polling). No ArtCraft code is copied. |
 | fal.ai / OpenRouter | User's own account, called over HTTPS | fal.ai and OpenRouter service terms; not bundled |
+| OpenAI Whisper | `86098128c0b4f24f0e2aa2994de830614b474227` (release 20250625 + fixes), optional, in `.deps/whisper-venv` | MIT; https://github.com/openai/whisper. Model weights are downloaded from OpenAI on first use. Not bundled in the app. |
+| PyTorch, NumPy, Numba, tiktoken | Installed by `scripts/setup_whisper.py` as Whisper dependencies | BSD-3-Clause / BSD / BSD-2-Clause / MIT; not bundled in the app |
 
 The app bundle retains the selected CPython runtime's license file. Direct HyperFrames and GSAP versions are pinned. The first npm install still resolves transitive dependency ranges; the generated local package-lock.json is reused by npm ci. This is not a completely reproducible, security-audited dependency distribution. Inspect upgrades before changing pins.
 

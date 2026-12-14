@@ -144,6 +144,10 @@ def main():
             engine['PRODUCER_HEADLESS_SHELL_PATH']='@resources/app/.local/chrome-sandboxed'
         elif env.get('PRODUCER_HEADLESS_SHELL_PATH'):
             engine['PRODUCER_HEADLESS_SHELL_PATH']=require(env['PRODUCER_HEADLESS_SHELL_PATH'],'Chrome runtime')
+        # Whisper and PyTorch (~1 GB) stay in their own environment outside the bundle.
+        whisper_python=Path(env.get('FILM_WHISPER_PYTHON') or ROOT/'.deps/whisper-venv/bin/python')
+        if whisper_python.exists(): engine['FILM_WHISPER_PYTHON']=str(whisper_python)
+        else: print('Note: Whisper transcription not installed; run scripts/setup_whisper.py to enable it.')
         engine.update({
             'FILM_HYPERFRAMES':'@resources/app/.deps/hyperframes/node_modules/.bin/hyperframes',
             'FILM_SHOTCUT_MCP':'@resources/app/.deps/shotcut-mcp/scripts/shotcut_mcp_server.py',

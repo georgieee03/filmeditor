@@ -42,6 +42,8 @@ Claude inference is provided by Anthropic (or the cloud provider configured in C
 
 **Key moments (optional, paid).** The ✦ Moments panel samples frames from clips on the timeline. *Extract frames only* stays local. *Analyze with fal.ai* sends those frames and your brief, using your own fal.ai API key, to fal.ai, which routes them through OpenRouter to the model you choose; it returns candidate moments that you can turn into markers, trims or a Selects sequence. The key is stored in your login Keychain, and a daily spend limit (default $1) is enforced before each request. FilmEditor asks fal not to keep request history; OpenRouter and model-vendor retention follow their own terms. See [Key moments](docs/FAL_MOMENTS.md).
 
+**Transcripts and captions (optional, local).** *Edit tools… → SRT captions → Transcribe sequence* runs [OpenAI Whisper](https://github.com/openai/whisper) on this Mac to turn dialogue into a caption track that you review before saving; the agent can also read the transcript to find lines. Audio is not uploaded; each model downloads once from OpenAI. Install it with `python3 scripts/setup_whisper.py --model base`. On an 8 GB Mac, models up to *small* are allowed. See [Transcription](docs/TRANSCRIPTION.md).
+
 The earlier Codex adapter remains available: set `FILM_AI_PROVIDER=codex` (for example in `.local/mac-env.sh` before building) to use the ChatGPT-authenticated Codex CLI instead. See [AI provider handoff](docs/AI_PROVIDER_HANDOFF.md) for both adapters and what has been validated with each.
 
 ## Build and install on macOS
