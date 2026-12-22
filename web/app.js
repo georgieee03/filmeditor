@@ -83,10 +83,43 @@ function renderChat(node,text){node.replaceChildren();const tokens=String(text).
 function chatEvent(event){const {kind,data}=event;if(kind==='text'||kind==='message'){const key=data.item_id||'current';let node=messages.get(key);if(!node){node=el('article','');messages.set(key,node);$('messages').append(node);}node.dataset.raw=kind==='message'?data.text:(node.dataset.raw||'')+data.text;renderChat(node,node.dataset.raw);}else if(kind==='user'){$('messages').querySelector('.welcome')?.remove();$('messages').append(el('article',data.text,'user'));}else if(kind==='activity'){const key=data.item_id||data.tool||data.command||data.type;let node=activities.get(key);if(!node){node=el('article','','activity');activities.set(key,node);$('messages').append(node);}node.textContent=[data.tool||data.type,data.status].filter(Boolean).join(' · ');}else if(kind==='error')$('messages').append(el('article',data.message||JSON.stringify(data),'error'));else if(kind==='notice')$('messages').append(el('article',data.text,'activity'));else if(kind==='finished'){notice('Codex '+(data.status||'finished')+'.');refresh(true).catch(e=>notice(errorText(e),true));}const scroller=$('messages');if(scroller.scrollHeight-scroller.scrollTop-scroller.clientHeight<180||kind==='user')scroller.scrollTop=scroller.scrollHeight;}
 let approvalSignature='';
 function paintApprovals(list){const signature=JSON.stringify(list);if(signature===approvalSignature)return;approvalSignature=signature;$('approvals').replaceChildren();for(const item of list){const card=el('div',undefined,'approval'),isQuestion=item.method.includes('UserInput');card.append(el('strong',isQuestion?'Codex needs a detail':'Approval request'));const fields={};if(isQuestion){for(const q of item.params.questions||[]){const label=el('label',q.question||q.header);const field=q.options?.length?el('select'):el('input');if(q.options?.length)options(field,q.options.map(o=>o.label));label.append(field);fields[q.id]=field;card.append(label);}}else{card.append(el('p',item.params.reason||item.params.command||'This request requires a response.'));}const send=async accepted=>{const args={ident:item.request_id,accepted};if(isQuestion)args.answers=Object.fromEntries(Object.entries(fields).map(([id,f])=>[id,{answers:[f.value]}]));await api('/api/codex/approve',args);};card.append(button(isQuestion?'Reply':'Approve',()=>send(true)),button('Decline',()=>send(false)));$('approvals').append(card);}}
-async function connect(){const r=await api('/api/codex/connect',{});models=r.models;options($('model'),[{value:'',label:'Account default'},...models.map(m=>({value:m.model||m.id,label:m.displayName||m.model||m.id}))],localStorage.getItem('film-model')||'');updateEffort();$('agent-state').textContent='● Connected with ChatGPT';$('connect-codex').textContent='Reconnect';notice('Codex connected · '+$('permissions').selectedOptions[0].textContent);}
+async function connect(){const r=await api('/api/codex/connect',{});models=r.models;options($('model'),[{value:'',label:'Account default'},...models.map(m=>({value:m.model||m.id,label:m.displayName||m.model||m.id}))],localStorage.getItem('film-model')||'');updateEffort();paintCodexActivity();$('connect-codex').textContent='Reconnect';notice('Codex connected · '+$('permissions').selectedOptions[0].textContent);}
 function updateEffort(){const m=models.find(m=>(m.model||m.id)===$('model').value);options($('effort'),[{value:'',label:'Default'},...(m?.supportedReasoningEfforts||[]).map(i=>({value:typeof i==='string'?i:i.reasoningEffort,label:typeof i==='string'?i:i.reasoningEffort}))],localStorage.getItem('film-effort')||'');}
 async function send(){const text=$('prompt').value.trim();if(!text)return;if(codexBusy)throw new Error('Codex is working. Stop the current turn before sending another.');const args={text,images:[...attached]};if($('model').value)args.model=$('model').value;if($('effort').value)args.effort=$('effort').value;await api('/api/codex/start',args);$('prompt').value='';attached.clear();$('attachments').hidden=true;await poll();}
-async function poll(){if(!editing||polling)return;polling=true;try{let r=await api('/api/events?after='+after);if(epoch&&r.epoch!==epoch){after=0;messages.clear();activities.clear();$('messages').replaceChildren();r=await api('/api/events?after=0');}epoch=r.epoch;for(const event of r.events){after=Math.max(after,event.id);chatEvent(event);}window.renderTokenUsage?.(r.token_usage,$('token-meter'));codexBusy=r.busy;paintApprovals(r.approvals);$('stop').hidden=!r.busy;$('send').disabled=r.busy;$('permissions').disabled=r.busy;$('agent-state').textContent=r.busy?'◌ Working':models.length?'● Ready':'○ Connect to begin';}catch(e){notice(errorText(e),true);}finally{polling=false;}}
+// Codex status is observational: a responsive local host is not proof of model progress.
+const codexActivity={lastPoll:null,busySince:null,lastUpdate:null,failed:false,pending:false,busy:false};
+function recordCodexSnapshot(snapshot, freshEpoch, now=Date.now()){
+  const active=Boolean(snapshot.busy), wasBusy=codexActivity.busy;
+  if(freshEpoch||(!wasBusy&&active)){codexActivity.busySince=active?now:null;codexActivity.lastUpdate=null;}
+  if(!active){codexActivity.busySince=null;codexActivity.lastUpdate=null;}
+  // A first/replayed history batch is not fresh activity. Subsequent events are.
+  if(active&&!freshEpoch&&snapshot.events?.some(e=>['activity','text','message','token_usage','user','approval'].includes(e.kind)))codexActivity.lastUpdate=now;
+  codexActivity.busy=active;codexActivity.pending=Boolean(snapshot.approvals?.length);
+  codexActivity.lastPoll=now;codexActivity.failed=false;
+}
+function formatCodexAge(ms){const seconds=Math.max(0,Math.floor(ms/1000));return seconds<60?`${seconds}s`:`${Math.floor(seconds/60)}m ${String(seconds%60).padStart(2,'0')}s`;}
+function codexStatusView(now=Date.now()){
+  if(typeof aiAvailable!=='undefined'&&!aiAvailable)return {kind:'off',label:'Optional AI off',detail:''};
+  if(codexActivity.failed||(codexActivity.lastPoll!==null&&now-codexActivity.lastPoll>15000))return {kind:'stale',label:'Status unavailable',detail:'Connection delayed; Codex may still be running.'};
+  if(codexActivity.pending)return {kind:'waiting',label:'Waiting for your response',detail:'Review the request below.'};
+  if(codexActivity.busy){
+    const watched=formatCodexAge(now-codexActivity.busySince);
+    const last=codexActivity.lastUpdate===null?'Waiting for new activity':`Last update ${formatCodexAge(now-codexActivity.lastUpdate)} ago`;
+    return {kind:'working',label:'Working',detail:`Watching ${watched} · ${last}`};
+  }
+  return {kind:'idle',label:models.length?'Ready':'Connect to begin',detail:''};
+}
+function paintCodexActivity(now=Date.now()){
+  const node=$('agent-state'), view=codexStatusView(now);
+  if(node.dataset.status!==view.kind||node.dataset.label!==view.label){
+    node.dataset.status=view.kind;node.dataset.label=view.label;
+    node.replaceChildren(el('span',view.label,'agent-status-label'),el('small','','agent-status-detail'));
+  }
+  const detail=node.querySelector('.agent-status-detail');if(detail&&detail.textContent!==view.detail)detail.textContent=view.detail;
+  if(detail)detail.hidden=!view.detail;
+}
+if(editing)setInterval(()=>{if(codexActivity.lastPoll!==null||codexActivity.failed)paintCodexActivity();},1000);
+async function poll(){if(!editing||polling)return;polling=true;try{let r=await api('/api/events?after='+after);if(epoch&&r.epoch!==epoch){after=0;messages.clear();activities.clear();$('messages').replaceChildren();r=await api('/api/events?after=0');}recordCodexSnapshot(r, epoch!==r.epoch);epoch=r.epoch;for(const event of r.events){after=Math.max(after,event.id);chatEvent(event);}window.renderTokenUsage?.(r.token_usage,$('token-meter'));codexBusy=r.busy;paintApprovals(r.approvals);$('stop').hidden=!r.busy;$('send').disabled=r.busy;$('permissions').disabled=r.busy;paintCodexActivity();}catch(e){codexActivity.failed=true;paintCodexActivity();notice(errorText(e),true);}finally{polling=false;}}
 async function loadTools(){const r=await api('/api/tools');tools=r.tools;options($('engine-tool'),tools.map(t=>t.name));describeTool();}
 function describeTool(){const t=tools.find(t=>t.name===$('engine-tool').value);if(!t)return;$('tool-description').textContent=t.description;$('tool-schema').textContent=JSON.stringify(t.inputSchema,null,2);const args={};for(const k of t.inputSchema.required||[]){args[k]=['path','project_path'].includes(k)?timeline?.path||'':k==='expected_revision'?timeline?.revision||'':t.inputSchema.properties[k]?.type==='array'?[]:'';}$('tool-args').value=JSON.stringify(args,null,2);}
 function confirmDelete(title,description,fn){pendingDelete=fn;$('delete-title').textContent=title;$('delete-description').textContent=description;$('delete-dialog').showModal();}
